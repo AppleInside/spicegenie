@@ -50,21 +50,23 @@
   // ---------- ruota del profilo
   // zoom: fondo scala del grafico. 'auto' sceglie il più stretto che contiene tutto
   const LIV = [10, 7.5, 5, 3.5, 2.5], pan = { x: 0, y: 0 };
+  // lo zoom vale solo a tutto schermo: nella vista normale la scala è sempre quella automatica
+  const inPieno = () => $('grafBlocco').classList.contains('pieno');
   function scala() {
-    if (S.zoom !== 'auto' && +S.zoom >= 2 && +S.zoom <= 10) return +S.zoom;
+    if (inPieno() && S.zoom !== 'auto' && +S.zoom >= 2 && +S.zoom <= 10) return +S.zoom;
     const mx = Math.max(1, ...(S.vedi.rub ? P : []), ...(T && S.vedi.tgt ? T.p : []), ...(Mc || [])) * 1.06;
     return LIV.slice().reverse().find(l => l >= mx) || 10;
   }
   function rZoom() {
     const M = scala();
-    $('zoomLab').textContent = 'Scala 0–' + f1(M) + (S.zoom === 'auto' ? ' · automatica' : ' · tocca per automatica');
     $('zPiu').disabled = M <= 2.5; $('zMeno').disabled = M >= 10;
-    const zm = M < 9.99; $('cristallo').style.touchAction = zm || $('grafBlocco').classList.contains('pieno') ? 'none' : 'pan-y'; $('cristallo').style.cursor = zm ? 'grab' : 'zoom-in';
+    const pn = inPieno(); $('cristallo').style.touchAction = pn ? 'none' : 'pan-y'; $('cristallo').style.cursor = !pn ? 'default' : M < 9.99 ? 'grab' : 'zoom-in';
   }
   // ruota 2D: vista dall'alto, ferma, la più leggibile
   // prova: con acceso solo "Carne" la ruota cambia assi e mostra il carattere proprio del taglio (sette voci, scala fissa 0-10)
   function soloCarne() { return !!(S.carne && taglio() && !S.vedi.rub && !(T && S.vedi.tgt)); }
   function disegnaCarne(svg) {
+    svg.classList.remove('stretto'); svg.setAttribute('viewBox', '-148 -96 296 210');
     const tg = taglio(), m0 = E.carne(tg), m = {}, assi = E.CARNE_ASSI, n = assi.length, R = 70, CY = 4, C = '#7fd4ff';
     assi.forEach(x => { m[x[0]] = Math.round(m0[x[0]]); });
     const pos = (a, v) => { const th = 2 * Math.PI * a / n - Math.PI / 2, r = R * v / 10; return [r * Math.cos(th), CY + r * Math.sin(th)]; };
@@ -87,8 +89,11 @@
   function disegna2d(svg) {
     if (soloCarne()) return disegnaCarne(svg);
     // zoom vero: tutto si ingrandisce attorno al centro mantenendo le proporzioni; ciò che esce dal bordo viene tagliato
+    // telefono: riquadro più stretto ed etichette più piccole, così la ruota occupa più schermo
+    const st = innerWidth < 560, KL = st ? 1.12 : 1.16, HW = st ? 122 : 148, FW = st ? 8.5 : 11;
+    svg.classList.toggle('stretto', st); svg.setAttribute('viewBox', st ? '-122 -92 244 196' : '-148 -96 296 210');
     const M = scala(), R = 80, CY = 6, pos = (a, v) => { const th = 2 * Math.PI * a / NA - Math.PI / 2, r = R * v / M; return [r * Math.cos(th), CY + r * Math.sin(th)]; };
-    const pos2 = a => { const th = 2 * Math.PI * a / NA - Math.PI / 2; return [R * 1.16 * Math.cos(th), CY + R * 1.16 * Math.sin(th)]; };
+    const pos2 = a => { const th = 2 * Math.PI * a / NA - Math.PI / 2; return [R * KL * Math.cos(th), CY + R * KL * Math.sin(th)]; };
     const xy = q => q[0].toFixed(1) + ',' + q[1].toFixed(1), mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
     const bordo = AX.map((_, a) => xy(pos(a, M))).join(' '), passo = M > 6 ? 2.5 : M > 3.2 ? 1 : 0.5;
     const mxPan = R * (10 / M - 1), np = Math.hypot(pan.x, pan.y); if (np > mxPan) { const k = mxPan / (np || 1); pan.x *= k; pan.y *= k; }
@@ -107,9 +112,10 @@
     o += '</g></g><polygon points="' + bordo + '" fill="none" stroke="#596273" stroke-width="1"/>';
     AX.forEach((ax, a) => {
       // l'etichetta sta dove il raggio dell'asse, partendo dal centro spostato, incontra il bordo
-      const th = 2 * Math.PI * a / NA - Math.PI / 2, dx = Math.cos(th), dy = Math.sin(th), Rl = R * 1.16, pd = pan.x * dx + pan.y * dy, disc = pd * pd - np * np + Rl * Rl;
+      const th = 2 * Math.PI * a / NA - Math.PI / 2, dx = Math.cos(th), dy = Math.sin(th), Rl = R * KL, pd = pan.x * dx + pan.y * dy, disc = pd * pd - np * np + Rl * Rl;
       const q = (np < Rl * 0.98 && disc > 0) ? [pan.x + (-pd + Math.sqrt(disc)) * dx, CY + pan.y + (-pd + Math.sqrt(disc)) * dy] : pos2(a);
-      const anc = q[0] > 12 ? 'start' : q[0] < -12 ? 'end' : 'middle';
+      const anc = q[0] > 12 ? 'start' : q[0] < -12 ? 'end' : 'middle', lw = ax.n.length * FW * 0.58;
+      if (anc === 'start') q[0] = Math.min(q[0], HW - lw); else if (anc === 'end') q[0] = Math.max(q[0], lw - HW);
       o += '<text data-a="' + a + '" x="' + q[0].toFixed(1) + '" y="' + (q[1] + 4).toFixed(1) + '" text-anchor="' + anc + '"' + (S.asse === a ? ' class="sel"' : '') + '>' + ax.n + '</text>';
     });
     svg.innerHTML = o;
@@ -251,7 +257,7 @@
   const segnaPulito = () => { S.base = firma(); S.baseNome = S.nome || ''; ls.set('sg_stato', S); rSalva(); };
   // Salva si accende solo se c'è qualcosa di nuovo da salvare: dosi, ingredienti o nome cambiati
   // grafico a tutto schermo: restano il nome del target, la fedeltà, gli interruttori e il pulsante per chiudere
-  function pieno(v) { $('grafBlocco').classList.toggle('pieno', v); document.body.classList.toggle('gpieno', v); rZoom(); if (v) { rPieno(); $('zChiudi').focus(); } }
+  function pieno(v) { $('grafBlocco').classList.toggle('pieno', v); document.body.classList.toggle('gpieno', v); if (!v) { S.zoom = 'auto'; pan.x = pan.y = 0; ls.set('sg_stato', S); } disegna(); rZoom(); if (v) { rPieno(); $('zChiudi').focus(); } }
   function rPieno() { if (!$('grafBlocco').classList.contains('pieno')) return; $('pienoNome').textContent = $('targetNome').textContent; const f = $('pienoFed'), o = $('fedBox'); f.className = o.className; f.innerHTML = o.innerHTML.replace(/ id="[^"]*"/g, ''); f.hidden = o.hidden; }
   let barNo = false, barForza = false;
   function rSalva() {
@@ -542,29 +548,29 @@
     const zoomA = d => { const M = scala(), nx = d > 0 ? LIV.find(l => l < M - 0.01) : LIV.slice().reverse().find(l => l > M + 0.01); if (nx == null) return; S.zoom = nx; disegna(); rZoom(); ls.set('sg_stato', S); };
     // rotellina del mouse sul grafico: zoom continuo
     $('cristallo').addEventListener('wheel', e => {
-      e.preventDefault(); const M = Math.max(2, Math.min(10, scala() * Math.exp(e.deltaY * 0.0015)));
+      if (!inPieno()) return; e.preventDefault(); const M = Math.max(2, Math.min(10, scala() * Math.exp(e.deltaY * 0.0015)));
       S.zoom = Math.round(M * 20) / 20; disegna(); rZoom(); clearTimeout(zoomA.t); zoomA.t = setTimeout(() => ls.set('sg_stato', S), 300);
     }, { passive: false });
     $('zPiu').addEventListener('click', () => zoomA(1)); $('zMeno').addEventListener('click', () => zoomA(-1));
-    const azzera = () => { S.zoom = 'auto'; pan.x = pan.y = 0; disegna(); rZoom(); ls.set('sg_stato', S); };
-    $('zoomLab').addEventListener('click', azzera); $('cristallo').addEventListener('dblclick', azzera);
+    const azzera = () => { if (!inPieno()) return; S.zoom = 'auto'; pan.x = pan.y = 0; disegna(); rZoom(); ls.set('sg_stato', S); };
+    $('cristallo').addEventListener('dblclick', azzera);
     $('zPieno').addEventListener('click', () => pieno(true));
     $('zChiudi').addEventListener('click', () => pieno(false));
     addEventListener('keydown', e => { if (e.key === 'Escape') { pieno(false); if (dAperto) { dAperto = null; rDati(); } } });
     addEventListener('hashchange', () => pieno(false));
     // ruota: trascinamento per spostarsi quando è ingrandita, tocco su un'etichetta per scegliere un asse
     const sv = $('cristallo'); let tr = null, mosso = false, pz = null;
-    sv.addEventListener('pointerdown', e => { if (scala() >= 9.99) return; tr = { x: e.clientX, y: e.clientY }; mosso = false; try { sv.setPointerCapture(e.pointerId); } catch (x) { } });
+    sv.addEventListener('pointerdown', e => { if (!inPieno() || scala() >= 9.99) return; tr = { x: e.clientX, y: e.clientY }; mosso = false; try { sv.setPointerCapture(e.pointerId); } catch (x) { } });
     sv.addEventListener('pointermove', e => {
       if (!tr || pz) return; const dx = e.clientX - tr.x, dy = e.clientY - tr.y; if (!mosso && Math.hypot(dx, dy) < 4) return;
-      mosso = true; const bb = sv.getBoundingClientRect(), k = Math.max(296 / bb.width, 210 / bb.height); pan.x += dx * k; pan.y += dy * k; tr = { x: e.clientX, y: e.clientY }; sv.style.cursor = 'grabbing'; disegna();
+      mosso = true; const bb = sv.getBoundingClientRect(), v = sv.viewBox.baseVal, k = Math.max(v.width / bb.width, v.height / bb.height); pan.x += dx * k; pan.y += dy * k; tr = { x: e.clientX, y: e.clientY }; sv.style.cursor = 'grabbing'; disegna();
     });
     const fineTr = () => { if (tr) { tr = null; rZoom(); } };
     sv.addEventListener('pointerup', fineTr); sv.addEventListener('pointercancel', fineTr);
     // pizzico a due dita: zoom continuo attorno al punto tra le dita; muovendo le due dita insieme il grafico si sposta
-    const vb = (cx, cy) => { const bb = sv.getBoundingClientRect(), k = Math.max(296 / bb.width, 210 / bb.height); return [(cx - bb.left - bb.width / 2) * k, (cy - bb.top - bb.height / 2) * k + 3]; };
+    const vb = (cx, cy) => { const bb = sv.getBoundingClientRect(), v = sv.viewBox.baseVal, k = Math.max(v.width / bb.width, v.height / bb.height); return [(cx - bb.left - bb.width / 2) * k, (cy - bb.top - bb.height / 2) * k + v.y + v.height / 2 - 6]; };
     const due = e => { const a = e.touches[0], b = e.touches[1]; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, m: vb((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2) }; };
-    sv.addEventListener('touchstart', e => { if (e.touches.length !== 2 || soloCarne()) return; e.preventDefault(); const q = due(e); pz = { d: q.d, m: q.m, M: scala() }; tr = null; mosso = true; }, { passive: false });
+    sv.addEventListener('touchstart', e => { if (e.touches.length !== 2 || soloCarne() || !inPieno()) return; e.preventDefault(); const q = due(e); pz = { d: q.d, m: q.m, M: scala() }; tr = null; mosso = true; }, { passive: false });
     sv.addEventListener('touchmove', e => {
       if (!pz) return; e.preventDefault(); if (e.touches.length < 2) return;
       const q = due(e), M0 = scala(), M = Math.max(2, Math.min(10, pz.M * pz.d / q.d)), r = M0 / M;
@@ -575,6 +581,7 @@
     sv.addEventListener('touchend', finePz); sv.addEventListener('touchcancel', finePz);
     // Safari su iPhone: evita che il pizzico ingrandisca tutta la pagina
     sv.addEventListener('gesturestart', e => e.preventDefault());
+    addEventListener('resize', disegna);
     sv.addEventListener('click', e => { if (mosso) { mosso = false; return; } const t = document.elementFromPoint(e.clientX, e.clientY) || e.target; if (t && t.dataset && t.dataset.a != null) { S.asse = S.asse === +t.dataset.a ? null : +t.dataset.a; rBarre(); disegna(); } });
     // target
     $('tSeg').addEventListener('click', e => { const b = e.target.closest('[data-seg]'); if (!b) return; tSeg = b.dataset.seg; tFiltro = 'tutti'; rTarget(); });

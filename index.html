@@ -146,7 +146,7 @@ details.piega.primo{margin-top:0;border-top:0} details.piega.primo summary{paddi
   .fisso .hero{gap:8px;margin:0}
   .fisso .tnome{font-size:1.15rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .fisso .indic{padding:4px 10px;font-size:.78rem} .fisso .indic #fed{font-size:1.05rem}
-  .fisso #cristallo{max-height:31vh}
+  .fisso #cristallo{max-height:36vh}
   .fisso .graf{margin-top:2px}
   .fisso .lgb{min-height:36px;padding:5px 6px;font-size:.84rem} .fisso .lgb svg{width:17px;height:17px}
   .fisso #asseDett:empty{display:none} .fisso #asseDett{margin-top:6px!important;font-size:.78rem}
@@ -156,8 +156,12 @@ details.piega.primo{margin-top:0;border-top:0} details.piega.primo summary{paddi
 }
 #cristallo{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none;cursor:zoom-in}
 #cristallo text{font-family:var(--corpo);font-size:11px;fill:var(--txt);cursor:pointer}
+#cristallo.stretto text{font-size:8.5px}
 #cristallo text.sel{font-weight:600;fill:var(--acc)}
 .graf{position:relative;margin-top:8px}
+/* tutto schermo: pulsante nell'angolo in alto a destra del grafico */
+#zPieno{position:absolute;top:0;right:0;z-index:1;background:var(--sup2);border:1px solid var(--linea)}
+#grafBlocco.pieno #zPieno{display:none}
 .zoom{display:flex;gap:6px;align-items:center;flex:none}
 /* tutto schermo: grafico + interruttori Rub/Target/Carne, con barra di chiusura sempre in vista */
 #pienoBarra{display:none}
@@ -266,9 +270,12 @@ details.piega summary span.t{flex:1 1 auto}
         <div id="pienoBarra">
           <div class="tnome" id="pienoNome"></div>
           <span class="indic st" id="pienoFed"></span>
+          <button type="button" class="ico" id="zMeno" aria-label="Riduci lo zoom" title="Riduci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+          <button type="button" class="ico" id="zPiu" aria-label="Aumenta lo zoom" title="Ingrandisci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
           <button type="button" class="ico" id="zChiudi" aria-label="Chiudi il tutto schermo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Chiudi</button>
         </div>
         <div class="graf" id="graf">
+          <button type="button" class="ico" id="zPieno" aria-label="Grafico a tutto schermo" title="Tutto schermo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
           <svg id="cristallo" viewBox="-148 -96 296 210" role="img" aria-label="Profilo di gusto sui nove assi. Tocca un asse per vedere chi lo porta."></svg>
         </div>
         <div class="etich mostraLab" style="text-align:center;margin-bottom:6px">Mostra sul grafico</div>
@@ -285,12 +292,6 @@ details.piega summary span.t{flex:1 1 auto}
         <details class="piega primo" id="opzGraf" open>
           <summary><span class="t">Opzioni del grafico</span></summary>
         <div class="opzg" style="margin-top:6px" role="group" aria-label="Cosa mostra il grafico">
-          <div class="opzr"><div><b>Zoom</b><small class="num" id="zoomLab" style="cursor:pointer"></small></div>
-            <div class="zoom" role="group" aria-label="Zoom del grafico">
-              <button type="button" class="ico" id="zMeno" aria-label="Riduci lo zoom" title="Riduci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
-              <button type="button" class="ico" id="zPiu" aria-label="Aumenta lo zoom" title="Ingrandisci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
-              <button type="button" class="ico" id="zPieno" aria-label="Grafico a tutto schermo" title="Tutto schermo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-            </div></div>
           <div class="opzr"><div><b>Vista</b><small id="lCotto"></small></div>
             <button type="button" class="seg2" id="vistaSw" role="switch" aria-checked="false" aria-label="Mostra il profilo dopo la cottura"><i></i><span>Crudo</span><span>Cotto</span></button></div>
           <div class="opzr tocca" id="interInt"><div><b id="lInter">Interazioni tra sapori</b><small>Dolce e sale smorzano amaro e piccante</small></div>
