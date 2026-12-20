@@ -59,7 +59,6 @@
   }
   function rZoom() {
     const M = scala();
-    $('zPiu').disabled = M <= 2.5; $('zMeno').disabled = M >= 10;
     const pn = inPieno(); $('cristallo').style.touchAction = pn ? 'none' : 'pan-y'; $('cristallo').style.cursor = !pn ? 'default' : M < 9.99 ? 'grab' : 'zoom-in';
   }
   // ruota 2D: vista dall'alto, ferma, la più leggibile
@@ -549,7 +548,6 @@
       if (!inPieno()) return; e.preventDefault(); const M = Math.max(2, Math.min(10, scala() * Math.exp(e.deltaY * 0.0015)));
       S.zoom = Math.round(M * 20) / 20; disegna(); rZoom(); clearTimeout(zoomA.t); zoomA.t = setTimeout(() => ls.set('sg_stato', S), 300);
     }, { passive: false });
-    $('zPiu').addEventListener('click', () => zoomA(1)); $('zMeno').addEventListener('click', () => zoomA(-1));
     const azzera = () => { if (!inPieno()) return; S.zoom = 'auto'; pan.x = pan.y = 0; disegna(); rZoom(); ls.set('sg_stato', S); };
     $('cristallo').addEventListener('dblclick', azzera);
     $('zPieno').addEventListener('click', () => pieno(true));
