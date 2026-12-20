@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpiceGenie</title>
+<meta name="claude:search" content="Strumento per comporre dry rub e mix di spezie. Si sceglie uno stile o un rub commerciale come target, si dosano gli ingredienti in grammi e si vede il profilo di gusto su una ruota a nove assi, crudo o in simulazione di cottura. Propone ricette con un algoritmo, abbina il rub ai tagli di carne e tiene un ricettario comune. Tema scuro, pensato per il telefono. Spice blend builder, BBQ rub calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* ghisa e brace: fondo grigio-blu scuro, accento zafferano; i colori forti sono riservati ai nove assi */
+  --bg:#14171c; --sup:#1c2027; --sup2:#252a33; --linea:#343a45; --txt:#ece8e1; --tenue:#a09c95; --acc:#f2a93b; --acc-txt:#1a1305;
+  --ok:#6fbf7a; --warn:#f0b54a; --bad:#ef6a62;
+  --disp:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --corpo:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.cb{display:inline-flex;align-items:center;gap:6px}.cb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#cSeg .cb svg{width:20px;height:20px}
+.emo{font-size:1.25rem;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+#cSeg .cb{padding:4px 10px 4px 8px}
+#guardia,#conferma{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:10;display:flex;align-items:center;justify-content:center;padding:16px}
+.gd{background:var(--sup);border:1px solid var(--linea);border-radius:14px;padding:18px;width:min(100%,440px)}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--corpo);font-size:15px;line-height:1.45}
+body{padding-bottom:92px}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance;margin:0}
+h2{font-size:1.25rem} h3{font-size:1rem}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--linea);background:var(--sup2);border-radius:8px;padding:8px 12px;min-height:38px}
+button:hover{border-color:var(--tenue)} button.pri{background:var(--acc);color:var(--acc-txt);border-color:var(--acc);font-weight:600}
+button.mini{padding:4px 8px;min-height:32px;font-size:.85rem} button.fan{background:none}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{background:var(--bg);border:1px solid var(--linea);border-radius:8px;padding:8px 10px;min-height:38px;max-width:100%}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+.num{font-variant-numeric:tabular-nums}
+.tenue{color:var(--tenue)} .pic{font-size:.82rem}
+main{max-width:1080px;margin:0 auto;padding:12px 16px 24px}
+.vista{display:none} .vista.on{display:block}
+.card{background:var(--sup);border:1px solid var(--linea);border-radius:12px;padding:14px;min-width:0}
+.riga{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.griglia{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.griglia.due{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}}
+header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:1080px;margin:0 auto;padding:12px 16px 0}
+.marca{font-family:var(--disp);font-weight:700;font-size:1.35rem;letter-spacing:-.01em}
+.marca b{color:var(--acc)}
+#nome{flex:1 1 90px;min-width:0}
+header.top{flex-wrap:nowrap}
+@media (max-width:430px){.marca{font-size:1.1rem}}
+nav.giu{position:fixed;left:0;right:0;bottom:0;background:#303846;border-top:2px solid var(--acc);box-shadow:0 -6px 18px rgba(0,0,0,.45);display:flex;justify-content:center;gap:4px;z-index:5;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.giu a{flex:1 1 0;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;color:#e4e0d8;text-decoration:none;font-size:.78rem;font-weight:600;border-radius:10px}
+nav.giu a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.giu a:hover{background:#3b4454}
+nav.giu a.on{background:var(--acc);color:var(--acc-txt)}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:.75rem;border:1px solid var(--linea);white-space:nowrap}
+.pill.alta{border-color:var(--ok);color:var(--ok)} .pill.media{border-color:var(--warn);color:var(--warn)} .pill.bassa{border-color:var(--bad);color:var(--bad)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button.on{background:var(--acc);color:var(--acc-txt);border-color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="marca"><svg xmlns="http://www.w3.org/2000/svg" viewBox="140 8 232 292" width="38" height="48" style="vertical-align:-14px;margin-right:6px" role="img" aria-label="SpiceGenie"><g stroke-linecap="round" stroke-linejoin="round"><path d="M196 440 L168 498 M316 440 L344 498 M256 452 L256 498" stroke="#9aa4b3" stroke-width="10" fill="none"/><circle cx="168" cy="498" r="9" fill="#596273"/><circle cx="344" cy="498" r="9" fill="#596273"/><ellipse cx="256" cy="384" rx="124" ry="24" fill="#20252d"/><ellipse cx="256" cy="388" rx="104" ry="16" fill="#e8504f"/><ellipse cx="256" cy="390" rx="78" ry="10" fill="#f2a93b"/><ellipse cx="256" cy="392" rx="44" ry="5" fill="#ffd98a"/><path d="M240 398 C176 360 318 334 238 296 C226 290 220 280 222 266 L292 266 C298 292 330 302 300 336 C276 362 258 372 272 398 Z" fill="#f2a93b"/><path d="M258 396 C246 368 300 352 300 322 C300 306 286 298 280 284" fill="none" stroke="#d98a1e" stroke-width="9"/><path d="M232 372 C222 356 240 342 254 332" fill="none" stroke="#ffc866" stroke-width="6"/><path d="M132 384 A124 24 0 0 0 380 384 C380 424 330 456 256 456 C182 456 132 424 132 384 Z" fill="#3d4553"/><path d="M132 384 A124 24 0 0 0 380 384" fill="none" stroke="#9aa4b3" stroke-width="9"/><path d="M158 412 C176 436 212 448 250 450" fill="none" stroke="#596273" stroke-width="7"/><rect x="104" y="378" width="30" height="12" rx="6" fill="#9aa4b3"/><rect x="378" y="378" width="30" height="12" rx="6" fill="#9aa4b3"/><path d="M222 270 C204 250 172 226 168 196 C164 170 198 156 256 156 C314 156 348 170 344 196 C340 226 308 250 292 270 Z" fill="#f2a93b"/><path d="M256 170 L256 204" stroke="#d98a1e" stroke-width="5" fill="none"/><path d="M214 244 C236 256 276 256 298 244 L292 270 L222 270 Z" fill="#d98a1e"/><path d="M172 182 C194 164 222 158 240 158 L232 262 C206 244 178 222 172 182 Z" fill="#c23b33"/><path d="M340 182 C318 164 290 158 272 158 L280 262 C306 244 334 222 340 182 Z" fill="#c23b33"/><path d="M240 158 L232 262 M272 158 L280 262" stroke="#f6d36b" stroke-width="5" fill="none"/><path d="M218 258 C240 266 274 266 296 258 L292 278 C272 284 242 284 222 278 Z" fill="#8e2622"/><circle cx="257" cy="270" r="8" fill="#f6d36b"/><rect x="238" y="136" width="36" height="30" rx="10" fill="#d98a1e"/><path d="M176 188 L166 232" stroke="#14171c" stroke-width="54" fill="none"/><path d="M336 188 L346 232" stroke="#14171c" stroke-width="54" fill="none"/><path d="M176 188 L166 232" stroke="#f2a93b" stroke-width="46" fill="none"/><path d="M336 188 L346 232" stroke="#f2a93b" stroke-width="46" fill="none"/><path d="M162 178 C168 170 180 168 190 172" stroke="#ffc866" stroke-width="6" fill="none"/><path d="M350 178 C344 170 332 168 322 172" stroke="#ffc866" stroke-width="6" fill="none"/><path d="M346 236 L204 216" stroke="#14171c" stroke-width="48" fill="none"/><path d="M346 236 L204 216" stroke="#e39a2c" stroke-width="40" fill="none"/><path d="M166 236 L308 216" stroke="#14171c" stroke-width="48" fill="none"/><path d="M166 236 L308 216" stroke="#f2a93b" stroke-width="40" fill="none"/><path d="M176 224 L296 207" stroke="#ffc866" stroke-width="5" fill="none"/><ellipse cx="312" cy="214" rx="24" ry="21" fill="#f2a93b" stroke="#14171c" stroke-width="4"/><path d="M302 204 L302 222 M312 202 L312 224 M322 205 L322 222" stroke="#d98a1e" stroke-width="3.5" fill="none"/><circle cx="214" cy="116" r="9" fill="#e39a2c"/><circle cx="298" cy="116" r="9" fill="#e39a2c"/><circle cx="212" cy="130" r="6" fill="none" stroke="#f6d36b" stroke-width="3.5"/><circle cx="256" cy="112" r="42" fill="#f2a93b"/><path d="M228 105 L246 108 M284 105 L266 108" stroke="#1a1305" stroke-width="6" fill="none"/><ellipse cx="240" cy="118" rx="4.5" ry="5.5" fill="#1a1305"/><ellipse cx="272" cy="118" rx="4.5" ry="5.5" fill="#1a1305"/><circle cx="241.5" cy="116" r="1.5" fill="#fff"/><circle cx="273.5" cy="116" r="1.5" fill="#fff"/><path d="M252 124 C250 130 254 133 258 132" stroke="#d98a1e" stroke-width="3.5" fill="none"/><path d="M256 138 C246 132 232 134 222 146 C236 144 248 146 256 142 C264 146 276 144 290 146 C280 134 266 132 256 138 Z" fill="#1a1305"/><path d="M244 150 C250 156 262 156 268 150 C266 164 260 174 256 178 C252 174 246 164 244 150 Z" fill="#1a1305"/><ellipse cx="256" cy="50" rx="24" ry="18" fill="#f1ece2"/><path d="M210 102 C198 44 314 44 302 102 C284 80 228 80 210 102 Z" fill="#f1ece2"/><path d="M222 76 C244 62 272 62 292 78 M232 62 C248 54 268 54 282 64 M214 92 C232 74 284 74 300 94" stroke="#cfc7b8" stroke-width="4" fill="none"/><path d="M258 80 C256 52 268 28 286 14 C292 36 284 64 258 80 Z" fill="#5fa39b"/><path d="M260 76 C264 54 272 36 284 20" stroke="#3f7d76" stroke-width="3" fill="none"/><circle cx="256" cy="86" r="10" fill="#f6d36b"/><circle cx="256" cy="86" r="6" fill="#e8504f"/><path d="M96 196 L101 210 L115 215 L101 220 L96 234 L91 220 L77 215 L91 210 Z" fill="#f0d23c"/><path d="M420 150 L424 161 L435 165 L424 169 L420 180 L416 169 L405 165 L416 161 Z" fill="#62b56f"/><circle cx="118" cy="296" r="7" fill="#e08a32"/><circle cx="404" cy="268" r="8" fill="#e8504f"/><circle cx="438" cy="324" r="5" fill="#f0d23c"/><circle cx="84" cy="130" r="5" fill="#62b56f"/></g></svg>Spice<b>Genie</b></div>
+  <input id="nome" type="text" placeholder="Nome del rub" aria-label="Nome del rub" maxlength="60">
+  <button class="pri" id="salva" type="button">Salva</button>
+</header>
+
+<main>
+<!-- ===================== COMPONI ===================== -->
+<style>
+/* schema "anteprima + ispettore": a sinistra si legge, a destra si agisce */
+.banco{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.leggi,.agisci{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (min-width:900px){
+  .banco{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start;gap:16px}
+  .leggi{position:sticky;top:12px;max-height:calc(100vh - 110px);overflow:auto;border-radius:12px;scrollbar-width:none}
+  .leggi::-webkit-scrollbar{display:none}
+  #mini{display:none!important}
+}
+#mini{position:sticky;top:0;z-index:4;margin:0 -16px;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--linea);display:flex;gap:12px;align-items:center;cursor:pointer;border-left:0;border-right:0;border-top:0;border-radius:0;width:calc(100% + 32px);text-align:left}
+#mini .mn{flex:1;min-width:0;font-family:var(--disp);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini .mini-p{width:86px;flex:none;height:28px}
+#mini .mf{font-family:var(--disp);font-weight:700;font-size:1.3rem}
+#cristallo{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none;cursor:zoom-in}
+#cristallo text{font-family:var(--corpo);font-size:11px;fill:var(--txt);cursor:pointer}
+#cristallo text.sel{font-weight:600;fill:var(--acc)}
+.graf{position:relative;margin-top:8px}
+.zoom{display:flex;gap:6px;align-items:center;flex:none}
+#zChiudi{display:none;align-self:flex-end}
+.graf.pieno #zChiudi{display:inline-flex}
+.zoom .ico{width:36px;min-height:36px;background:var(--sup2)}
+.graf.pieno{position:fixed;inset:0;z-index:9;background:var(--bg);margin:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.graf.pieno svg{flex:1;min-height:0;height:100%}
+.hero{display:flex;gap:14px;justify-content:space-between;align-items:center;margin-top:2px}
+.occh{font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.tnome{font-family:var(--disp);font-weight:700;font-size:clamp(1.6rem,6.4vw,2.2rem);line-height:1.08;letter-spacing:-.01em;margin:0;min-width:0;overflow-wrap:anywhere;text-wrap:balance}
+.indic{flex:none;display:inline-flex;gap:7px;align-items:baseline;border:1.5px solid var(--linea);border-radius:99px;padding:6px 14px;font-size:.9rem;font-weight:600;white-space:nowrap}
+.indic #fed{font-family:var(--disp);font-size:1.3rem;font-weight:700;line-height:1}
+.indic.ok{background:rgba(111,191,122,.12)} .indic.warn{background:rgba(240,181,74,.12)} .indic.bad{background:rgba(239,106,98,.12)}
+.st.ok{border-color:var(--ok);color:var(--ok)} .st.warn{border-color:var(--warn);color:var(--warn)} .st.bad{border-color:var(--bad);color:var(--bad)}
+.bott{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--acc);border-radius:8px;color:var(--acc);text-decoration:none;font-size:.88rem;font-weight:600}
+.bott.pri{background:var(--acc);color:var(--acc-txt)}
+.opzg{margin-top:12px;border:1px solid var(--linea);border-radius:10px;background:var(--bg)}
+.opzr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 12px;border-top:1px solid var(--linea)}
+.opzr:first-child{border-top:0} .opzr.tocca{cursor:pointer}
+.opzr b{display:block;font-weight:500;font-size:.92rem} .opzr small{display:block;color:var(--tenue);font-size:.78rem}
+.seg2{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;min-height:0;border-radius:99px;background:var(--sup2);border:1px solid var(--linea);flex:none}
+.seg2 span{position:relative;z-index:1;padding:5px 14px;font-size:.85rem;font-weight:600;color:var(--tenue);transition:color .15s}
+.seg2 i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:99px;background:var(--acc);transition:transform .18s}
+.seg2[aria-checked="true"] i{transform:translateX(100%)}
+.seg2[aria-checked="false"] span:nth-of-type(1),.seg2[aria-checked="true"] span:nth-of-type(2){color:var(--acc-txt)}
+.vola{position:fixed;z-index:20;pointer-events:none;background:var(--acc);color:var(--acc-txt);font-weight:700;font-size:.85rem;border-radius:10px;padding:8px 12px;white-space:nowrap;max-width:60vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.interr{display:inline-flex;align-items:center;gap:8px;font-size:.88rem;color:var(--tenue);cursor:pointer;user-select:none;-webkit-user-select:none}
+.interr span.on{color:var(--txt);font-weight:600}
+.sw{width:46px;height:26px;min-height:0;border-radius:99px;background:var(--sup2);border:1px solid var(--linea);position:relative;padding:0;flex:none}
+.sw i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--tenue);transition:transform .15s}
+.sw[aria-checked="true"]{background:var(--acc);border-color:var(--acc)}
+.sw[aria-checked="true"] i{transform:translateX(20px);background:var(--acc-txt)}
+.sw.due{background:var(--acc);border-color:var(--acc)} .sw.due i{background:var(--acc-txt)}
+.leg{display:flex;gap:18px;justify-content:center;font-size:.82rem;color:var(--tenue)}
+.leg span{display:inline-flex;align-items:center;gap:7px}
+.lq{width:14px;height:10px;border-radius:2px;background:linear-gradient(90deg,#ea8fb4,#e08a32)}
+.lt{width:20px;height:0;border-top:2px dashed #fff}
+.lc{width:20px;height:0;border-top:3px dotted #7fd4ff}
+.leg{flex-wrap:wrap;gap:6px 18px}
+details.piega{margin-top:12px;border-top:1px solid var(--linea)}
+details.piega summary{cursor:pointer;padding:12px 0 4px;font-weight:600;display:flex;gap:8px;align-items:center;justify-content:space-between;list-style:none}
+details.piega summary::-webkit-details-marker{display:none}
+details.piega summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--tenue);border-bottom:2px solid var(--tenue);transform:rotate(-45deg);flex:none;transition:transform .15s}
+details.piega[open] summary::before{transform:rotate(45deg)}
+details.piega summary span.t{flex:1}
+.barre{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding-top:8px}
+.barre button{all:unset;cursor:pointer;font-size:.88rem;display:flex;align-items:center;gap:6px}
+.barre button:focus-visible{outline:2px solid var(--acc)}
+.barre i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.bar{position:relative;height:10px;background:var(--bg);border-radius:5px}
+.bar span{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.bar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--txt);border-radius:1px}
+.bar em.c{background:#7fd4ff}
+.reg{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:.9rem}
+.reg b{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px}
+.reg.ok b{background:var(--ok)} .reg.warn b{background:var(--warn)} .reg.bad b{background:var(--bad)} .reg.info b{background:var(--tenue)}
+/* ispettore */
+.sez h2{font-size:1.15rem} .sez .aiuto{color:var(--tenue);font-size:.85rem;margin:2px 0 10px;max-width:60ch}
+.etich{display:block;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue);margin-bottom:5px}
+.ing{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;padding:10px 0;border-top:1px solid var(--linea)}
+.ing .n{min-width:0;overflow-wrap:anywhere;font-weight:500}
+@media (max-width:560px){.ing{grid-template-columns:minmax(0,1fr) auto}.ing .n{grid-column:1/-1}.ing .passo{justify-self:start}}
+.ing .n small{display:block;font-weight:400;color:var(--tenue);font-size:.8rem}
+.passo{display:inline-flex;border:1px solid var(--linea);border-radius:10px;overflow:hidden;background:var(--bg)}
+.passo button{border:0;border-radius:0;background:var(--sup2);width:42px;min-height:42px;padding:0;font-size:1.2rem;line-height:1}
+.passo input{border:0;border-radius:0;width:64px;text-align:right;min-height:42px;padding:0 6px;background:transparent}
+.passo span{align-self:center;padding-right:8px;color:var(--tenue);font-size:.85rem}
+.ico{width:42px;min-height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:none}
+.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ico.on{background:var(--acc);color:var(--acc-txt);border-color:var(--acc)}
+.azioni{display:flex;gap:4px}
+#risultati{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mossa{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;width:100%}
+.mossa .pp{flex:none;color:var(--ok);font-weight:600}
+.dos{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.dos .chips{flex-wrap:nowrap} .dos .chips button{flex:1;white-space:nowrap;padding:4px 6px}
+.esito{margin-top:16px;padding-top:14px;border-top:1px solid var(--linea)}
+.gr{font-family:var(--disp);font-weight:700;font-size:clamp(2.4rem,10vw,3rem);line-height:1;color:var(--acc)}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.stat div{background:var(--bg);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;min-width:0}
+.stat b{font-family:var(--disp);font-size:1.15rem} .stat span{font-size:.75rem;color:var(--tenue)}
+#avviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;background:var(--txt);color:#14171c;border-radius:10px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;max-width:min(92vw,520px);font-size:.9rem}
+#avviso button{background:none;border:0;color:#8a4b00;font-weight:700;min-height:32px;padding:4px 8px}
+</style>
+<section class="vista" id="v-componi">
+  <div class="banco">
+    <!-- ======== SI LEGGE ======== -->
+    <div class="leggi">
+      <div class="card">
+        <div class="occh">Target</div>
+        <div class="hero">
+          <div class="tnome" id="targetNome">Nessun target</div>
+          <div class="indic st" id="fedBox" title="Fedeltà al target"><span class="num" id="fed">–</span><span id="fedLab">fedeltà</span></div>
+        </div>
+        <div class="tenue pic" id="targetDesc"></div>
+        <div class="graf" id="graf">
+          <button type="button" class="ico" id="zChiudi" aria-label="Chiudi il tutto schermo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <svg id="cristallo" viewBox="-148 -96 296 204" role="img" aria-label="Profilo di gusto sui nove assi. Tocca un asse per vedere chi lo porta."></svg>
+        </div>
+        <div class="tenue pic" id="zoomSug" style="text-align:center;margin-bottom:6px"></div>
+        <div class="leg"><span><i class="lq"></i>Il tuo rub</span><span id="legT"><i class="lt"></i>Target</span><span id="legC" hidden><i class="lc"></i><span id="legCt">Carne</span></span></div>
+        <div class="opzg" role="group" aria-label="Cosa mostra il grafico">
+          <div class="opzr"><div><b>Zoom</b><small class="num" id="zoomLab" style="cursor:pointer"></small></div>
+            <div class="zoom" role="group" aria-label="Zoom del grafico">
+              <button type="button" class="ico" id="zMeno" aria-label="Riduci lo zoom" title="Riduci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+              <button type="button" class="ico" id="zPiu" aria-label="Aumenta lo zoom" title="Ingrandisci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+              <button type="button" class="ico" id="zPieno" aria-label="Grafico a tutto schermo" title="Tutto schermo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            </div></div>
+          <div class="opzr"><div><b>Vista</b><small id="lCotto"></small></div>
+            <button type="button" class="seg2" id="vistaSw" role="switch" aria-checked="false" aria-label="Mostra il profilo dopo la cottura"><i></i><span>Crudo</span><span>Cotto</span></button></div>
+          <div class="opzr tocca" id="carneInt"><div><b id="lCarne">Profilo della carne</b><small id="lCarneSub"></small></div>
+            <button type="button" class="sw" id="carneSw" role="switch" aria-checked="false" aria-labelledby="lCarne"><i></i></button></div>
+          <div class="opzr tocca" id="interInt"><div><b id="lInter">Interazioni tra sapori</b><small>Dolce e sale smorzano amaro e piccante</small></div>
+            <button type="button" class="sw" id="inter" role="switch" aria-checked="false" aria-labelledby="lInter"><i></i></button></div>
+        </div>
+        <div class="pic" id="carneNota" style="margin-top:8px" hidden></div>
+        <div class="tenue pic" id="vistaNota" style="margin-top:8px"></div>
+        <div id="asseDett" class="pic" style="margin-top:8px"></div>
+        <details class="piega" id="dett">
+          <summary><span class="t">Dettaglio dei nove assi</span></summary>
+          <div class="barre" id="barre"></div>
+        </details>
+        <details class="piega" id="verif">
+          <summary><span class="t">Verifiche automatiche</span><span class="pill st" id="regSint"></span></summary>
+          <p class="tenue pic" style="margin:4px 0 6px">Controlli su sale, zuccheri, equilibrio e allergeni. Verde va bene, giallo è da guardare, rosso è da correggere.</p>
+          <div id="regole"></div>
+        </details>
+      </div>
+    </div>
+
+    <!-- barra che resta in alto su telefono mentre modifichi -->
+    <button type="button" id="mini" aria-label="Torna al grafico">
+      <span class="mn" id="miniNome"></span><span id="miniP"></span><span class="mf num" id="miniFed"></span>
+    </button>
+
+    <!-- ======== SI AGISCE ======== -->
+    <div class="agisci">
+      <div class="card sez">
+        <div class="riga" style="justify-content:space-between"><h2>Ricetta</h2><div class="num tenue" id="totale"></div></div>
+        <p class="aiuto">Sono le dosi del profilo colorato sul grafico: cambia i grammi e il grafico si aggiorna subito.</p>
+        <div id="modBanner" hidden><span class="pic" id="modTxt"></span><span class="riga" style="gap:6px;flex-wrap:nowrap"><button class="pri mini" id="modSalva" type="button">Salva nello stile</button><button class="mini" id="modEsci" type="button">Esci</button></span></div>
+        <label class="etich" for="cerca">Aggiungi ingrediente</label>
+        <input id="cerca" type="search" placeholder="Cerca per nome o categoria" style="width:100%" autocomplete="off">
+        <div id="risultati"></div>
+        <div id="ricetta" style="margin-top:10px"></div>
+        <div class="riga" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--linea)">
+          <label for="lotto" class="pic tenue">Quantità totale</label>
+          <input id="lotto" type="number" min="1" step="1" inputmode="decimal" style="width:90px" class="num"><span class="pic tenue">g</span>
+          <button id="scala" type="button">Scala</button>
+          <span style="flex:1"></span>
+          <button id="copia" type="button" class="mini">Copia</button>
+          <button id="nuovo" type="button" class="mini">Svuota</button>
+        </div>
+      </div>
+
+      <!-- nascosta per ora su richiesta: per riattivarla basta togliere "hidden" -->
+      <div class="card sez" id="bilancia" hidden>
+        <h2>Bilancia verso il target</h2>
+        <p class="aiuto" id="bilAiuto">Tre modi, dal più leggero al più deciso.</p>
+        <span class="etich">Mosse singole</span>
+        <div id="sugg" class="col" style="gap:8px"></div>
+        <span class="etich" style="margin-top:14px">Tutta la ricetta</span>
+        <div class="riga">
+          <button class="pri" id="ribilancia" type="button">Ribilancia le dosi</button>
+          <button id="proponi" type="button">Proponi da zero</button>
+        </div>
+        <p class="pic tenue" style="margin:8px 0 0">"Ribilancia" tiene i tuoi ingredienti e ne ricalcola i grammi. "Proponi da zero" sceglie anche gli ingredienti. Le dosi col lucchetto restano ferme in entrambi i casi.</p>
+        <details class="piega" id="opz">
+          <summary><span class="t">Opzioni di "Proponi da zero"</span></summary>
+          <div class="riga" style="margin-top:8px">
+            <label for="maxN" class="pic">Al massimo</label><input id="maxN" type="number" min="2" max="20" step="1" style="width:66px" class="num"><span class="pic">ingredienti</span>
+          </div>
+          <input id="soloDisp" type="checkbox" hidden>
+        </details>
+      </div>
+
+      <div class="card sez">
+        <h2>Dosaggio sulla carne</h2>
+        <p class="aiuto">Quanto rub serve per la carne che hai.</p>
+        <label class="etich" for="taglio">Taglio</label>
+        <select id="taglio" style="width:100%"></select>
+        <div class="dos" style="margin-top:12px">
+          <div><span class="etich">Cottura</span><div class="chips" id="cottSeg" role="group" aria-label="Metodo di cottura"></div></div>
+          <div><label class="etich" for="kg">Carne</label><span class="riga" style="flex-wrap:nowrap"><input id="kg" type="number" min="0.1" step="0.1" inputmode="decimal" class="num" style="width:100%"> kg</span></div>
+        </div>
+        <div class="esito">
+          <div class="gr num" id="doseG">–</div>
+          <div class="tenue" id="doseFrase"></div>
+        </div>
+        <div class="stat">
+          <div><b class="num" id="dGkg">–</b><span>rub per kg</span></div>
+          <div><b class="num" id="dSale">–</b><span>sale per kg</span></div>
+          <div><b class="num" id="dBasta">–</b><span id="dBastaLab">con la ricetta attuale</span></div>
+        </div>
+        <p id="doseNota" class="tenue pic" style="margin:10px 0"></p>
+        <button id="scalaCarne" type="button" style="width:100%">Porta la ricetta a questa quantità</button>
+      </div>
+      <div class="card sez" id="zonaElim" hidden style="border-color:#6b3532">
+        <h2 style="font-size:1rem">Elimina dal ricettario</h2>
+        <p class="aiuto">Toglie <b id="elimNome"></b> dal ricettario. Ti verrà chiesta conferma.</p>
+        <button type="button" class="perico cb" id="elimApri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>Elimina questo rub</button>
+      </div>
+      <p class="pic tenue" style="margin:0 4px">Tutti i numeri sono stime: vedi <a href="#limiti">limiti e prove da fare</a>.</p>
+    </div>
+  </div>
+  <div id="avviso" role="status" hidden><span id="avvisoTxt"></span><button type="button" id="annulla">Annulla</button></div>
+</section>
+
+<!-- ===================== TARGET / CARNI / RICETTARIO / DATI ===================== -->
+<style>
+.tpasso{display:flex;gap:10px;align-items:center;margin:20px 0 10px;font-size:1.1rem}
+.tpasso b{width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--acc-txt);display:inline-flex;align-items:center;justify-content:center;font-size:.9rem;flex:none}
+.scelte{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.scelte button{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:12px;border-width:2px;background:var(--sup);min-height:84px}
+.scelte button.on{border-color:var(--acc);background:#2a2618}
+.scelte svg{width:38px;height:38px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.scelte b{display:block;font-family:var(--disp);font-size:1.05rem} .scelte small{color:var(--tenue);font-size:.8rem;line-height:1.3;display:block}
+@media (max-width:560px){.scelte{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.scelte button{flex-direction:column;text-align:center;padding:12px 6px;min-height:0;gap:6px}.scelte small{display:none}.scelte b{font-size:.92rem;line-height:1.15}}
+.attuale{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-color:var(--acc)}
+.attuale .tn{font-family:var(--disp);font-weight:700;font-size:1.35rem;line-height:1.1}
+button.perico{border-color:var(--bad);color:var(--bad);background:none}
+.tc{padding:0;overflow:hidden}
+.tc .testa{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 14px}
+.tc .testa h3{font-size:1.15rem;line-height:1.15}
+.tc .corpo{padding:0 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tc.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.gusti{display:flex;gap:6px;flex-wrap:wrap}
+.gusti span{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 11px 4px 8px;font-size:.85rem;font-weight:500;background:var(--bg)}
+.carne{display:flex;gap:7px;align-items:flex-start}.carne svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--tenue);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.az{gap:6px}.az button.mini{min-height:30px;padding:3px 9px;font-size:.8rem}
+.gusti i{width:8px;height:8px;border-radius:50%}
+.segni{display:flex;gap:4px;flex:none}
+.segni button{width:38px;min-height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:rgba(20,23,28,.55)}
+.segni svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.segni button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-txt)} .segni button.on svg.pieno{fill:currentColor}
+#modTxt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modBanner{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:nowrap;border-left:3px solid var(--acc);padding:2px 0 2px 10px;margin-bottom:12px}
+#modBanner button.mini{min-height:30px;padding:3px 10px;font-size:.8rem}
+.el{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin-top:12px}
+.el .card{display:flex;flex-direction:column;gap:8px}
+.mini-p{display:flex;gap:3px;align-items:flex-end;height:34px}
+.mini-p i{flex:1;border-radius:2px 2px 0 0;min-height:2px}
+.gruppo{margin:18px 0 0;color:var(--tenue);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;font-family:var(--corpo);font-weight:600}
+.punti{font-family:var(--disp);font-weight:700;font-size:1.5rem}
+.ed{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
+.ed label{display:flex;flex-direction:column;gap:2px;font-size:.75rem;color:var(--tenue)}
+.ed input,.ed select{width:100%}
+.dr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 0;border-top:1px solid var(--linea)}
+.dn{all:unset;cursor:pointer;display:block;padding:8px 0;min-width:0} .dn:focus-visible{outline:2px solid var(--acc)} .dn:hover span{color:var(--acc)}
+.dn span{display:block;font-weight:500} .dn small{display:block;color:var(--tenue);font-size:.78rem}
+.dg{display:flex;gap:8px;cursor:help}
+.pann{position:fixed;top:0;right:0;bottom:0;width:min(100%,430px);z-index:9;background:var(--sup);border-left:1px solid var(--linea);padding:18px 18px calc(24px + env(safe-area-inset-bottom));overflow:auto;scrollbar-width:none;box-shadow:-12px 0 30px rgba(0,0,0,.5);animation:entra .18s ease-out}
+.pann::-webkit-scrollbar{display:none}
+@keyframes entra{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.edbox{margin-top:4px}
+.dr.sel{background:#2a2618;box-shadow:inset 3px 0 0 var(--acc)} .dr.sel .dn span{color:var(--acc)}
+.dr{padding-left:8px;padding-right:8px}
+.pann{bottom:78px}
+@media (min-width:900px){#v-dati.aperto{margin-right:440px}}
+@media (max-width:899px){
+  .pann{top:auto;left:0;right:0;width:100%;height:56vh;border-left:0;border-top:2px solid var(--acc);border-radius:16px 16px 0 0;box-shadow:0 -12px 30px rgba(0,0,0,.5)}
+  #v-dati.aperto{padding-bottom:58vh}
+  @keyframes entra{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+}
+.dr input[type=checkbox]{min-height:0;width:18px;height:18px}
+</style>
+<section class="vista" id="v-target">
+  <h2>Scegli il target</h2>
+  <p class="tenue" style="margin:4px 0 12px;max-width:65ch">"Usa come target" mette il profilo in tratteggio sul grafico e porta nella Ricetta le sue dosi, così grafico e grammi partono allineati. "Solo confronto" tiene la tua ricetta e cambia soltanto il tratteggio.</p>
+  <div id="tAttuale"></div>
+  <h3 class="tpasso"><b>1</b>Da cosa vuoi partire?</h3>
+  <div class="scelte" id="tSeg"></div>
+  <h3 class="tpasso"><b>2</b><span id="tPasso2">Scegli</span></h3>
+  <div class="riga">
+    <div class="chips" id="tFiltro"></div>
+    <input id="tCerca" type="search" placeholder="Cerca" aria-label="Cerca tra i target" style="flex:1 1 140px">
+  </div>
+  <div id="tLista"></div>
+</section>
+
+<section class="vista" id="v-carni">
+  <div class="riga" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:10px">
+    <h2>Su quale carne va questo rub</h2>
+    <button type="button" class="ico" id="cInfo" aria-label="Come si legge il numero" aria-expanded="false" aria-controls="cInfoTxt" title="Come si legge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500h.01"/></svg></button>
+  </div>
+  <p class="card tenue pic" id="cInfoTxt" hidden style="margin:0 0 12px;max-width:65ch">Il numero su ogni scheda è l'intesa, da 0 a 100, tra il tuo rub e il profilo che quel taglio chiede: sopra 70 è buona, sotto 50 è poca. Il sale non conta e nemmeno il fumo in low &amp; slow; gli zuccheri in hot &amp; fast penalizzano.</p>
+  <div class="chips" id="cSeg"></div>
+  <div class="el" id="cLista"></div>
+</section>
+
+<section class="vista" id="v-ricettario">
+  <h2>Ricettario</h2>
+  <p class="tenue" id="rStato" style="margin:4px 0 10px;max-width:65ch"></p>
+  <div class="el" id="rLista"></div>
+</section>
+
+<section class="vista" id="v-dati">
+  <div class="riga" style="margin-bottom:10px;justify-content:space-between"><h2>Ingredienti</h2><span class="pill num" id="dConta" style="font-size:.9rem;font-weight:600"></span></div>
+  <div class="riga">
+    <input id="dCerca" type="search" placeholder="Cerca" aria-label="Cerca ingrediente nel database" style="flex:1 1 160px">
+    <button class="mini pri" id="dNuovo" type="button" style="display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg>Nuovo ingrediente</button>
+  </div>
+  <div id="dEditor"></div>
+  <div id="dLista"></div>
+  <div id="dPannello" hidden></div>
+</section>
+
+<!-- ===================== LIMITI E PROVE ===================== -->
+<style>
+#v-limiti{max-width:70ch}
+#v-limiti h3{margin:22px 0 6px;color:var(--acc)}
+#v-limiti li{margin:6px 0} #v-limiti ol,#v-limiti ul{padding-left:20px;margin:6px 0}
+</style>
+<section class="vista" id="v-limiti">
+  <h2>Limiti e prove da fare</h2>
+  <p class="tenue">Cosa questo strumento sa, cosa non sa, e le prove pratiche per renderlo affidabile. Finché le prove non sono fatte, leggi ogni numero come un'ipotesi ragionata.</p>
+
+  <h3>Limiti del modello</h3>
+  <ul>
+    <li><b>I punteggi sono stime.</b> I valori di ogni ingrediente sui nove assi e la sua potenza li ho assegnati a ragionamento, non vengono da analisi sensoriali o di laboratorio. Tutto il resto (profili, fedeltà, abbinamenti) eredita il loro errore.</li>
+    <li><b>Le interazioni tra sapori sono un'opzione, spenta di partenza.</b> Accesa, applica sette regole: dolce e sale smorzano l'amaro, il dolce smorza piccante e agrumato, l'acido toglie dolcezza, il sale spinge umami e dolce, umami e acido spingono il salato, il piccante copre le erbe. Le direzioni sono note, le intensità le ho stimate io. Lavora tra assi, non tra singoli ingredienti: non sa che cumino e coriandolo si legano o che cannella e chiodi di garofano si sommano.</li>
+    <li><b>Il cotto è una simulazione a coefficienti fissi</b> per i due metodi, low &amp; slow e hot &amp; fast, uguali per ogni ingrediente: quanto calano erbe e agrumi, quanto fumo e crosta si aggiungono, quanto zucchero caramella. Non conosce temperatura, durata, legna, distanza dalla brace né il taglio. Il crudo resta il dato più solido; il cotto dice in che direzione si sposta, non di quanto con precisione.</li>
+    <li><b>Classifica delle carni e controlli usano sempre il profilo crudo</b>, senza interazioni, qualunque vista tu abbia scelto.</li>
+    <li><b>La granulometria non è modellata</b> se non come ingredienti separati (pepe 16 mesh e pepe fino). Lo stesso ingrediente macinato più fine si sente di più e brucia prima.</li>
+    <li><b>La qualità e l'età delle spezie contano</b> quanto la dose. Una paprika aperta da un anno vale metà di una fresca.</li>
+    <li><b>La saturazione usa una sola curva</b> per tutti gli assi. È plausibile che piccante e amaro saturino in modo diverso dal dolce.</li>
+    <li><b>La fedeltà misura distanza tra numeri</b>, non somiglianza al palato. Due rub al 95% possono sembrare diversi se la differenza cade su un aroma molto riconoscibile (cumino, anice, affumicato).</li>
+    <li><b>Il motore trova una ricetta vicina, non "la" ricetta.</b> Profili simili si ottengono con ingredienti diversi: la proposta dipende dal numero massimo di ingredienti e dalle dosi bloccate.</li>
+  </ul>
+
+  <h3>Limiti dei rub commerciali</h3>
+  <ul>
+    <li><b>Ci sono solo i rub con lista ingredienti completa</b>: i dieci di JS1599. Ho tolto TFTI (nessuna lista), Al Frugoni e Meat Church (dichiarano "spezie" generiche) e Killer Hogs (liste trovate solo da rivenditori).</li>
+    <li><b>L'etichetta dà l'ordine, non le dosi.</b> Le percentuali sono stime che rispettano l'ordine dichiarato. Ogni clone ha un'affidabilità: alta, media o bassa.</li>
+    <li><b>Aromi di carne, midollo, pollo, bacon</b> sono resi con l'ingrediente più vicino che ho in database. Nei rub da competizione pesano molto sul risultato, ed è il motivo per cui Chicken Shiro ha stima bassa.</li>
+    <li><b>Porky Balboa</b> elenca gli ingredienti senza dichiarare un ordine ufficiale: stima bassa.</li>
+    <li><b>Per aggiungere un altro rub</b> serve la foto dell'etichetta con la lista completa.</li>
+  </ul>
+
+  <h3>Limiti di carne e dosaggio</h3>
+  <ul>
+    <li><b>I profili ideali dei tagli sono convenzioni</b> di tradizione barbecue tradotte in numeri da me. Sono opinioni, non fatti.</li>
+    <li><b>Il "profilo della carne" sul grafico non è il sapore della carne</b>: è il profilo che quel taglio chiede a un rub. Parte dall'animale e si corregge con grassezza e intensità del taglio: più grasso regge più piccante e più acidità, più delicato vuole tutto più basso. In vista "Cotto" subisce la stessa trasformazione del rub.</li>
+    <li><b>La dose parte dal sale</b>: 7-11 g di sale per kg secondo il taglio. È una regola pratica di gusto, non una norma di sicurezza alimentare, e non considera osso, scarto, salamoie o iniezioni.</li>
+    <li><b>La soglia degli zuccheri in hot &amp; fast (12%)</b> è una regola empirica. Dipende da temperatura reale, distanza dalla brace e tempo.</li>
+    <li><b>Gli allergeni sono indicativi.</b> Vale sempre l'etichetta del prodotto che compri.</li>
+  </ul>
+
+  <h3>Limiti dello strumento</h3>
+  <ul>
+    <li><b>Ricettario comune</b>: funziona solo aprendo la pagina da Claude, con un account. Chi invita è il proprietario; agli invitati serve il permesso di contribuire per poter salvare. Ognuno modifica solo i propri rub.</li>
+    <li><b>La copia nella cartella sul computer</b> salva le ricette solo in quel browser.</li>
+    <li><b>La bozza in corso</b> resta sul dispositivo e non segue l'account.</li>
+  </ul>
+
+  <h3>Prove da fare, in ordine</h3>
+  <ol>
+    <li><b>Taratura dei 20 ingredienti che usi di più.</b> Base neutra: petto di pollo a cubetti cotto in padella senza nulla, oppure riso in bianco. Un ingrediente alla volta, 2 g su 100 g di base. Dai un voto da 0 a 10 su ciascuno dei nove assi e confrontalo con il valore in "Dati". Correggi dove la differenza supera 2 punti.</li>
+    <li><b>Potenza, a coppie.</b> Stessa base. Trova quanti grammi di B servono per pareggiare 1 g di A sullo stesso asse: cayenna contro paprika piccante, paprika affumicata contro chipotle, origano contro rosmarino, cumino contro coriandolo. Il rapporto tra le dosi deve essere l'inverso del rapporto tra le potenze.</li>
+    <li><b>Saturazione.</b> Un ingrediente, quattro dosi: 1, 2, 4 e 8 g su 100 g di base. Se tra 4 e 8 senti ancora raddoppiare, la curva satura troppo presto; se già tra 2 e 4 non cambia, troppo tardi. Fallo almeno per sale, zucchero, cayenna e cumino.</li>
+    <li><b>Crudo contro cotto.</b> Stesso rub su due pezzi dello stesso taglio: uno low &amp; slow, uno hot &amp; fast. Dai un voto ai nove assi e confrontalo con la vista "Cotto" per quella cottura. Mi servono soprattutto tre numeri: quanto resta di erbaceo e agrumato, e quanto affumicato arriva dal fuoco.</li>
+    <li><b>Interazioni.</b> Tre coppie sulla base neutra: cayenna da sola e cayenna con zucchero; caffè da solo e caffè con sale; limone da solo e limone con zucchero. Se il secondo campione di ogni coppia non ti sembra più morbido, la regola corrispondente va abbassata o tolta.</li>
+    <li><b>Stili di riferimento.</b> Scegli tre stili che conosci bene, prepara 50 g della ricetta base e assaggia. Domanda secca: lo riconosceresti alla cieca? Se no, dimmi cosa manca.</li>
+    <li><b>Cloni, test triangolare.</b> Tre campioni sullo stesso taglio e stessa cottura: due con il rub originale, uno con il clone (o il contrario). Se chi assaggia non individua il diverso, il clone è riuscito. Parti da Texas Black & White e Betta la Porchetta, che hanno pochi ingredienti, poi Fat & Furious e Apocalypse Cow.</li>
+    <li><b>Abbinamento.</b> Lo stesso rub su tre tagli in cima, a metà e in fondo alla classifica, poi tre rub diversi sullo stesso taglio. Se il tuo ordine di gradimento non segue i punteggi, i profili ideali dei tagli vanno corretti.</li>
+    <li><b>Dose reale.</b> Pesa il barattolo prima e dopo aver condito, e pesa la carne. I grammi per kg che usi davvero coincidono con quelli consigliati? E il sale ti torna?</li>
+    <li><b>Zucchero e fiamma.</b> Tre rub al 5, 12 e 25% di zuccheri sulla stessa bavetta hot &amp; fast. Trova la tua soglia di bruciato.</li>
+  </ol>
+
+  <h3>Come riportare i risultati</h3>
+  <p>Per ogni prova bastano: ingrediente o rub, cosa ti aspettavi dai numeri, cosa hai sentito, e di quanto correggeresti. Le correzioni ai punteggi le fai tu da "Dati"; quelle a curva di saturazione, profili dei tagli e soglie le cambio io nel motore.</p>
+</section>
+</main>
+
+<div id="conferma" hidden>
+  <div class="gd" role="alertdialog" aria-modal="true" aria-labelledby="cfT">
+    <h3 id="cfT">Eliminare questo rub?</h3>
+    <p style="margin:8px 0 4px">Stai per eliminare <b id="cfNome"></b> dal ricettario.</p>
+    <p class="tenue pic" style="margin:0">L'eliminazione è definitiva e non si può annullare.</p>
+    <p id="cfErr" class="pic" style="color:var(--bad);margin:6px 0 0;min-height:1.2em" role="alert"></p>
+    <div class="riga" style="margin-top:8px">
+      <button id="cfElimina" type="button" style="background:var(--bad);border-color:var(--bad);color:#1a0706;font-weight:600">Sì, elimina definitivamente</button>
+      <button id="cfAnnulla" type="button">No, tienilo</button>
+    </div>
+  </div>
+</div>
+
+<div id="guardia" hidden>
+  <div class="gd" role="dialog" aria-modal="true" aria-labelledby="gdT">
+    <h3 id="gdT">Hai modifiche non salvate</h3>
+    <p id="gdP" class="tenue" style="margin:6px 0 12px"></p>
+    <label class="etich" for="gdNome">Nome del rub</label>
+    <input id="gdNome" type="text" maxlength="60" style="width:100%">
+    <p id="gdErr" class="pic" style="color:var(--bad);margin:6px 0 0;min-height:1.2em" role="alert"></p>
+    <div class="riga" style="margin-top:8px">
+      <button class="pri" id="gdSalva" type="button">Salva e continua</button>
+      <button id="gdScarta" type="button">Scarta le modifiche</button>
+      <button class="fan" id="gdAnnulla" type="button">Annulla</button>
+    </div>
+  </div>
+</div>
+
+<nav class="giu" aria-label="Sezioni">
+  <a href="#componi" data-v="componi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>Componi</a>
+  <a href="#target" data-v="target"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Target</a>
+  <a href="#carni" data-v="carni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13c0-5 5-8 10-8 4 0 6 2 6 5 0 5-6 9-11 9-3 0-5-2-5-6z"/><circle cx="14" cy="10" r="1.6"/></svg>Carni</a>
+  <a href="#ricettario" data-v="ricettario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h11M10 8h5M10 11h5"/></svg>Ricettario</a>
+  <a href="#dati" data-v="dati"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.700 3.100 3 7 3s7-1.300 7-3V6M5 12v6c0 1.700 3.100 3 7 3s7-1.300 7-3v-6"/></svg>Dati</a>
+</nav>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
