@@ -21,6 +21,37 @@
 #cSeg .cb svg{width:20px;height:20px}
 .emo{font-size:1.25rem;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 #cSeg .cb{padding:4px 10px 4px 8px}
+#tourScudo{position:fixed;inset:0;z-index:30}
+#tourBuco{position:fixed;z-index:31;border-radius:14px;box-shadow:0 0 0 200vmax rgba(8,10,13,.8);outline:2px solid var(--acc);pointer-events:none;transition:top .5s cubic-bezier(.4,0,.2,1),left .5s cubic-bezier(.4,0,.2,1),width .5s cubic-bezier(.4,0,.2,1),height .5s cubic-bezier(.4,0,.2,1)}
+#tourBuco::after{content:"";position:absolute;inset:-6px;border-radius:18px;border:2px solid var(--acc);opacity:0;animation:tourPulso 1.6s ease-out infinite}
+#tourBuco.vuoto{outline:0} #tourBuco.vuoto::after{display:none}
+@keyframes tourPulso{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
+/* il "dito": un cerchio che si sposta sui comandi e li tocca */
+#tourDito{position:fixed;z-index:33;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid #fff;pointer-events:none;transition:top .55s cubic-bezier(.4,0,.2,1),left .55s cubic-bezier(.4,0,.2,1);box-shadow:0 2px 10px rgba(0,0,0,.5)}
+#tourDito i{position:absolute;inset:-2px;border-radius:50%;border:2px solid #fff;opacity:0}
+#tourDito.tocca{animation:tourPremi .45s ease-out} #tourDito.tocca i{animation:tourOnda .6s ease-out}
+@keyframes tourPremi{0%{transform:scale(1)}40%{transform:scale(.72)}100%{transform:scale(1)}}
+@keyframes tourOnda{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}
+.tourAcceso{outline:2px solid #fff!important;outline-offset:2px;position:relative;z-index:1}
+#tourCard{position:fixed;z-index:32;width:min(360px,calc(100vw - 24px));background:var(--sup);border:1px solid var(--acc);border-radius:16px;padding:16px 16px 14px;box-shadow:0 14px 40px rgba(0,0,0,.6);transition:top .5s cubic-bezier(.4,0,.2,1),left .5s cubic-bezier(.4,0,.2,1)}
+#tourCard.grande{width:min(420px,calc(100vw - 24px));padding:22px 20px 16px;text-align:center}
+#tourCard h3{font-size:1.2rem;margin-bottom:6px} #tourCard.grande h3{font-size:1.5rem}
+#tourCard p{margin:0;color:var(--txt);font-size:.92rem}
+#tourCard .cont{animation:tourEntra .4s ease-out}
+@keyframes tourEntra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#tourFreccia{position:absolute;width:14px;height:14px;background:var(--sup);border:1px solid var(--acc);transform:rotate(45deg);display:none}
+#tourFreccia.su{display:block;top:-8px;border-right:0;border-bottom:0} #tourFreccia.giu{display:block;bottom:-8px;border-left:0;border-top:0}
+#tourLogo{display:none;justify-content:center;margin-bottom:6px;position:relative} #tourLogo.si{display:flex}
+#tourLogo svg{width:150px;height:150px;animation:tourGenio 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(242,169,59,.25))}
+@keyframes tourGenio{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
+#tourPunti{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:8px;text-align:left}
+#tourPunti li{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:10px;padding:9px 12px;font-size:.9rem;opacity:0;animation:tourEntra .45s ease-out forwards}
+#tourPunti li:nth-child(2){animation-delay:.15s} #tourPunti li:nth-child(3){animation-delay:.3s}
+#tourPunti b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--acc-txt);display:inline-flex;align-items:center;justify-content:center;font-size:.8rem}
+.tpassi{display:flex;gap:4px;margin-bottom:12px}
+.tpassi i{flex:1;height:4px;border-radius:2px;background:var(--linea);transition:background .4s} .tpassi i.f{background:var(--acc)}
+#tourCard.grande .tpassi,#tourCard.grande #tourCap,#tourCard.grande #tourNum{display:none}
+.coriandolo{position:fixed;z-index:34;width:9px;height:9px;border-radius:2px;pointer-events:none}
 #guardia,#conferma{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:10;display:flex;align-items:center;justify-content:center;padding:16px}
 .gd{background:var(--sup);border:1px solid var(--linea);border-radius:14px;padding:18px;width:min(100%,440px)}
 html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--corpo);font-size:15px;line-height:1.45}
@@ -46,8 +77,11 @@ main{max-width:1080px;margin:0 auto;padding:12px 16px 24px}
 @media (min-width:860px){.griglia.due{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}}
 header.top{display:flex;gap:10px;align-items:center;padding:10px max(16px,calc((100% - 1048px)/2));background:var(--sup);border-bottom:1px solid var(--linea);box-shadow:0 2px 10px rgba(0,0,0,.35);position:relative;z-index:5}
 .marca{font-family:var(--disp);font-weight:700;font-size:1.35rem;letter-spacing:-.01em}
+.marca{white-space:nowrap;flex:none}
 .marca b{color:var(--acc)}
-#nome{flex:1 1 90px;min-width:0}
+@media (max-width:420px){header.top{gap:8px}.marca{font-size:1rem!important}.marca svg{width:30px;height:38px;vertical-align:-11px!important;margin-right:4px!important}#salva{padding:8px 10px}}
+#nome{flex:0 1 240px;min-width:0}
+#salva:disabled{background:var(--sup2);border-color:var(--linea);color:var(--tenue);font-weight:500}
 header.top{flex-wrap:nowrap}
 @media (max-width:430px){.marca{font-size:1.1rem}}
 nav.giu{position:fixed;left:0;right:0;bottom:0;background:#303846;border-top:2px solid var(--acc);box-shadow:0 -6px 18px rgba(0,0,0,.45);display:flex;justify-content:center;gap:4px;z-index:5;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
@@ -62,7 +96,8 @@ nav.giu a.on{background:var(--acc);color:var(--acc-txt)}
 /* schermi molto stretti (sotto 360px): niente scritta del marchio, voci di menu più piccole */
 @media (max-width:359px){
   main{padding-left:12px;padding-right:12px}
-  .marca{font-size:0;gap:0} .marca svg{margin-right:0!important}
+  .marca{font-size:0!important;gap:0} .marca svg{margin-right:0!important}
+  header.top{gap:6px;padding-left:10px;padding-right:10px} #tourApri{width:34px}
   nav.giu{gap:0;padding-left:2px;padding-right:2px} nav.giu a{font-size:.62rem;padding:6px 0;letter-spacing:-.01em}
   .fisso{margin:0 -12px!important}
   .indic #fedLab{display:none}
@@ -78,6 +113,7 @@ nav.giu a.on{background:var(--acc);color:var(--acc-txt)}
   <div class="marca"><svg xmlns="http://www.w3.org/2000/svg" viewBox="140 8 232 292" width="38" height="48" style="vertical-align:-14px;margin-right:6px" role="img" aria-label="SpiceGenie"><g stroke-linecap="round" stroke-linejoin="round"><path d="M196 440 L168 498 M316 440 L344 498 M256 452 L256 498" stroke="#9aa4b3" stroke-width="10" fill="none"/><circle cx="168" cy="498" r="9" fill="#596273"/><circle cx="344" cy="498" r="9" fill="#596273"/><ellipse cx="256" cy="384" rx="124" ry="24" fill="#20252d"/><ellipse cx="256" cy="388" rx="104" ry="16" fill="#e8504f"/><ellipse cx="256" cy="390" rx="78" ry="10" fill="#f2a93b"/><ellipse cx="256" cy="392" rx="44" ry="5" fill="#ffd98a"/><path d="M240 398 C176 360 318 334 238 296 C226 290 220 280 222 266 L292 266 C298 292 330 302 300 336 C276 362 258 372 272 398 Z" fill="#f2a93b"/><path d="M258 396 C246 368 300 352 300 322 C300 306 286 298 280 284" fill="none" stroke="#d98a1e" stroke-width="9"/><path d="M232 372 C222 356 240 342 254 332" fill="none" stroke="#ffc866" stroke-width="6"/><path d="M132 384 A124 24 0 0 0 380 384 C380 424 330 456 256 456 C182 456 132 424 132 384 Z" fill="#3d4553"/><path d="M132 384 A124 24 0 0 0 380 384" fill="none" stroke="#9aa4b3" stroke-width="9"/><path d="M158 412 C176 436 212 448 250 450" fill="none" stroke="#596273" stroke-width="7"/><rect x="104" y="378" width="30" height="12" rx="6" fill="#9aa4b3"/><rect x="378" y="378" width="30" height="12" rx="6" fill="#9aa4b3"/><path d="M222 270 C204 250 172 226 168 196 C164 170 198 156 256 156 C314 156 348 170 344 196 C340 226 308 250 292 270 Z" fill="#f2a93b"/><path d="M256 170 L256 204" stroke="#d98a1e" stroke-width="5" fill="none"/><path d="M214 244 C236 256 276 256 298 244 L292 270 L222 270 Z" fill="#d98a1e"/><path d="M172 182 C194 164 222 158 240 158 L232 262 C206 244 178 222 172 182 Z" fill="#c23b33"/><path d="M340 182 C318 164 290 158 272 158 L280 262 C306 244 334 222 340 182 Z" fill="#c23b33"/><path d="M240 158 L232 262 M272 158 L280 262" stroke="#f6d36b" stroke-width="5" fill="none"/><path d="M218 258 C240 266 274 266 296 258 L292 278 C272 284 242 284 222 278 Z" fill="#8e2622"/><circle cx="257" cy="270" r="8" fill="#f6d36b"/><rect x="238" y="136" width="36" height="30" rx="10" fill="#d98a1e"/><path d="M176 188 L166 232" stroke="#14171c" stroke-width="54" fill="none"/><path d="M336 188 L346 232" stroke="#14171c" stroke-width="54" fill="none"/><path d="M176 188 L166 232" stroke="#f2a93b" stroke-width="46" fill="none"/><path d="M336 188 L346 232" stroke="#f2a93b" stroke-width="46" fill="none"/><path d="M162 178 C168 170 180 168 190 172" stroke="#ffc866" stroke-width="6" fill="none"/><path d="M350 178 C344 170 332 168 322 172" stroke="#ffc866" stroke-width="6" fill="none"/><path d="M346 236 L204 216" stroke="#14171c" stroke-width="48" fill="none"/><path d="M346 236 L204 216" stroke="#e39a2c" stroke-width="40" fill="none"/><path d="M166 236 L308 216" stroke="#14171c" stroke-width="48" fill="none"/><path d="M166 236 L308 216" stroke="#f2a93b" stroke-width="40" fill="none"/><path d="M176 224 L296 207" stroke="#ffc866" stroke-width="5" fill="none"/><ellipse cx="312" cy="214" rx="24" ry="21" fill="#f2a93b" stroke="#14171c" stroke-width="4"/><path d="M302 204 L302 222 M312 202 L312 224 M322 205 L322 222" stroke="#d98a1e" stroke-width="3.5" fill="none"/><circle cx="214" cy="116" r="9" fill="#e39a2c"/><circle cx="298" cy="116" r="9" fill="#e39a2c"/><circle cx="212" cy="130" r="6" fill="none" stroke="#f6d36b" stroke-width="3.5"/><circle cx="256" cy="112" r="42" fill="#f2a93b"/><path d="M228 105 L246 108 M284 105 L266 108" stroke="#1a1305" stroke-width="6" fill="none"/><ellipse cx="240" cy="118" rx="4.5" ry="5.5" fill="#1a1305"/><ellipse cx="272" cy="118" rx="4.5" ry="5.5" fill="#1a1305"/><circle cx="241.5" cy="116" r="1.5" fill="#fff"/><circle cx="273.5" cy="116" r="1.5" fill="#fff"/><path d="M252 124 C250 130 254 133 258 132" stroke="#d98a1e" stroke-width="3.5" fill="none"/><path d="M256 138 C246 132 232 134 222 146 C236 144 248 146 256 142 C264 146 276 144 290 146 C280 134 266 132 256 138 Z" fill="#1a1305"/><path d="M244 150 C250 156 262 156 268 150 C266 164 260 174 256 178 C252 174 246 164 244 150 Z" fill="#1a1305"/><ellipse cx="256" cy="50" rx="24" ry="18" fill="#f1ece2"/><path d="M210 102 C198 44 314 44 302 102 C284 80 228 80 210 102 Z" fill="#f1ece2"/><path d="M222 76 C244 62 272 62 292 78 M232 62 C248 54 268 54 282 64 M214 92 C232 74 284 74 300 94" stroke="#cfc7b8" stroke-width="4" fill="none"/><path d="M258 80 C256 52 268 28 286 14 C292 36 284 64 258 80 Z" fill="#5fa39b"/><path d="M260 76 C264 54 272 36 284 20" stroke="#3f7d76" stroke-width="3" fill="none"/><circle cx="256" cy="86" r="10" fill="#f6d36b"/><circle cx="256" cy="86" r="6" fill="#e8504f"/><path d="M96 196 L101 210 L115 215 L101 220 L96 234 L91 220 L77 215 L91 210 Z" fill="#f0d23c"/><path d="M420 150 L424 161 L435 165 L424 169 L420 180 L416 169 L405 165 L416 161 Z" fill="#62b56f"/><circle cx="118" cy="296" r="7" fill="#e08a32"/><circle cx="404" cy="268" r="8" fill="#e8504f"/><circle cx="438" cy="324" r="5" fill="#f0d23c"/><circle cx="84" cy="130" r="5" fill="#62b56f"/></g></svg>Spice<b>Genie</b></div>
   <input id="nome" type="text" placeholder="Nome del rub" aria-label="Nome del rub" maxlength="60">
   <button class="pri" id="salva" type="button">Salva</button>
+  <button class="ico" id="tourApri" type="button" aria-label="Come funziona" title="Come funziona" style="margin-left:auto;flex:none"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.400-1 .900-1 1.700M12 17h.01"/></svg></button>
 </header>
 
 <main>
@@ -114,11 +150,18 @@ details.piega.primo{margin-top:0;border-top:0} details.piega.primo summary{paddi
 #cristallo text.sel{font-weight:600;fill:var(--acc)}
 .graf{position:relative;margin-top:8px}
 .zoom{display:flex;gap:6px;align-items:center;flex:none}
-#zChiudi{display:none;align-self:flex-end}
-.graf.pieno #zChiudi{display:inline-flex}
-.zoom .ico{width:36px;min-height:36px;background:var(--sup2)}
-.graf.pieno{position:fixed;inset:0;z-index:9;background:var(--bg);margin:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
-.graf.pieno svg{flex:1;min-height:0;height:100%}
+/* tutto schermo: grafico + interruttori Rub/Target/Carne, con barra di chiusura sempre in vista */
+#pienoBarra{display:none}
+#grafBlocco.pieno{position:fixed;inset:0;z-index:9;background:var(--bg);margin:0;padding:calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));display:flex!important;flex-direction:column;gap:8px}
+#grafBlocco.pieno #pienoBarra{display:flex;align-items:center;gap:10px;flex:none}
+#pienoBarra .tnome{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#zChiudi{width:auto;padding:0 12px 0 8px;gap:4px;font-weight:600;font-size:.88rem;background:var(--sup2);border:1px solid var(--linea);color:var(--txt)}
+#grafBlocco.pieno .graf{flex:1;min-height:0;margin:0;display:flex;flex-direction:column;justify-content:center}
+#grafBlocco.pieno .graf svg{flex:1;min-height:0;height:100%}
+#grafBlocco.pieno .leg{flex:none;width:100%;max-width:520px;align-self:center}
+#grafBlocco.pieno .mostraLab{margin-bottom:0!important}
+#grafBlocco.pieno #asseDett{flex:none;max-height:22vh;overflow:auto;margin-top:0!important}
+body.gpieno header.top,body.gpieno nav.giu{visibility:hidden}
 .hero{display:flex;gap:14px;justify-content:space-between;align-items:center;margin-top:2px}
 .occh{font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
 .tnome{font-family:var(--disp);font-weight:700;font-size:clamp(1.6rem,6.4vw,2.2rem);line-height:1.08;letter-spacing:-.01em;margin:0;min-width:0;overflow-wrap:break-word;text-wrap:balance}
@@ -211,8 +254,12 @@ details.piega summary span.t{flex:1 1 auto}
         </div>
         <div class="tenue pic" id="targetDesc"></div>
         <div id="grafBlocco">
+        <div id="pienoBarra">
+          <div class="tnome" id="pienoNome"></div>
+          <span class="indic st" id="pienoFed"></span>
+          <button type="button" class="ico" id="zChiudi" aria-label="Chiudi il tutto schermo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Chiudi</button>
+        </div>
         <div class="graf" id="graf">
-          <button type="button" class="ico" id="zChiudi" aria-label="Chiudi il tutto schermo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           <svg id="cristallo" viewBox="-148 -96 296 210" role="img" aria-label="Profilo di gusto sui nove assi. Tocca un asse per vedere chi lo porta."></svg>
         </div>
         <div class="etich mostraLab" style="text-align:center;margin-bottom:6px">Mostra sul grafico</div>
@@ -491,6 +538,27 @@ button.perico{border-color:var(--bad);color:var(--bad);background:none}
   <p>Per ogni prova bastano: ingrediente o rub, cosa ti aspettavi dai numeri, cosa hai sentito, e di quanto correggeresti. Le correzioni ai punteggi le fai tu da "Speziale"; quelle a curva di saturazione, profili dei tagli e soglie le cambio io nel motore.</p>
 </section>
 </main>
+
+<div id="tour" hidden>
+  <div id="tourScudo"></div>
+  <div id="tourBuco"></div>
+  <div id="tourDito" hidden><i></i></div>
+  <div id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourT">
+    <div id="tourFreccia"></div>
+    <div id="tourLogo"></div>
+    <div class="riga" style="justify-content:space-between;margin-bottom:8px;flex-wrap:nowrap">
+      <span class="occh" id="tourCap"></span><span class="pic tenue num" id="tourNum"></span>
+    </div>
+    <div class="tpassi" id="tourPassi" aria-hidden="true"></div>
+    <h3 id="tourT"></h3>
+    <p id="tourX"></p>
+    <ul id="tourPunti" hidden></ul>
+    <div class="riga" style="justify-content:space-between;margin-top:14px;flex-wrap:nowrap">
+      <button type="button" class="mini fan" id="tourSalta">Salta</button>
+      <span class="riga" style="gap:6px;flex-wrap:nowrap"><button type="button" class="mini" id="tourIndietro">Indietro</button><button type="button" class="mini pri" id="tourAvanti">Avanti</button></span>
+    </div>
+  </div>
+</div>
 
 <div id="conferma" hidden>
   <div class="gd" role="alertdialog" aria-modal="true" aria-labelledby="cfT">

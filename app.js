@@ -187,7 +187,7 @@
     $('legT').hidden = !T;
     const t = tot(); $('totale').textContent = Math.round(t * 10) / 10 + ' g';
     if (strutt) rRicetta(); else S.items.forEach((it, k) => { const el = document.querySelector('[data-pct="' + k + '"]'); if (el) el.textContent = (t ? f1(it.g / t * 100) : 0) + '%'; });
-    rBarre(); rDose(); rRegole(); rSugg(); disegna(); rZoom(); rMod(); rElim();
+    rBarre(); rDose(); rRegole(); rSugg(); disegna(); rZoom(); rMod(); rElim(); rSalva(); rPieno();
     const v = vistaAttiva(); if (v === 'carni') rCarni(); if (v === 'target') rTarget();
     ls.set('sg_stato', S);
   }
@@ -225,7 +225,12 @@
   }
   // modifiche non salvate: firma della ricetta all'ultimo salvataggio o caricamento
   const firma = () => JSON.stringify(S.items.filter(i => i.g > 0).map(i => [i.id, +i.g]));
-  const segnaPulito = () => { S.base = firma(); ls.set('sg_stato', S); };
+  const segnaPulito = () => { S.base = firma(); S.baseNome = S.nome || ''; ls.set('sg_stato', S); rSalva(); };
+  // Salva si accende solo se c'è qualcosa di nuovo da salvare: dosi, ingredienti o nome cambiati
+  // grafico a tutto schermo: restano il nome del target, la fedeltà, gli interruttori e il pulsante per chiudere
+  function pieno(v) { $('grafBlocco').classList.toggle('pieno', v); document.body.classList.toggle('gpieno', v); if (v) { rPieno(); $('zChiudi').focus(); } }
+  function rPieno() { if (!$('grafBlocco').classList.contains('pieno')) return; $('pienoNome').textContent = $('targetNome').textContent; const f = $('pienoFed'), o = $('fedBox'); f.className = o.className; f.innerHTML = o.innerHTML.replace(/ id="[^"]*"/g, ''); f.hidden = o.hidden; }
+  function rSalva() { const b = $('salva'), on = S.items.length > 0 && (sporco() || (S.nome || '') !== (S.baseNome || '')); b.disabled = !on; b.title = on ? 'Salva nel ricettario' : 'Nessuna modifica da salvare'; }
   const sporco = () => S.items.length > 0 && firma() !== S.base;
   let inAttesa = null;
   function conGuardia(azione) {
@@ -423,7 +428,7 @@
   // ---------- eventi
   function eventi() {
     addEventListener('hashchange', mostra);
-    $('nome').addEventListener('input', e => { S.nome = e.target.value; S.esempio = false; ls.set('sg_stato', S); });
+    $('nome').addEventListener('input', e => { S.nome = e.target.value; S.esempio = false; ls.set('sg_stato', S); rSalva(); });
     $('ricetta').addEventListener('input', e => { const k = e.target.dataset.g; if (k == null) return; S.items[k].g = Math.max(0, +e.target.value || 0); S.esempio = false; ricalcola(false); });
     $('ricetta').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
@@ -508,9 +513,10 @@
     $('zPiu').addEventListener('click', () => zoomA(1)); $('zMeno').addEventListener('click', () => zoomA(-1));
     const azzera = () => { S.zoom = 'auto'; pan.x = pan.y = 0; disegna(); rZoom(); ls.set('sg_stato', S); };
     $('zoomLab').addEventListener('click', azzera); $('cristallo').addEventListener('dblclick', azzera);
-    $('zPieno').addEventListener('click', () => { $('graf').classList.add('pieno'); $('zChiudi').focus(); });
-    $('zChiudi').addEventListener('click', () => { $('graf').classList.remove('pieno'); });
-    addEventListener('keydown', e => { if (e.key === 'Escape') { $('graf').classList.remove('pieno'); if (dAperto) { dAperto = null; rDati(); } } });
+    $('zPieno').addEventListener('click', () => pieno(true));
+    $('zChiudi').addEventListener('click', () => pieno(false));
+    addEventListener('keydown', e => { if (e.key === 'Escape') { pieno(false); if (dAperto) { dAperto = null; rDati(); } } });
+    addEventListener('hashchange', () => pieno(false));
     // ruota: trascinamento per spostarsi quando è ingrandita, tocco su un'etichetta per scegliere un asse
     const sv = $('cristallo'); let tr = null, mosso = false;
     sv.addEventListener('pointerdown', e => { if (scala() >= 9.99) return; tr = { x: e.clientX, y: e.clientY }; mosso = false; try { sv.setPointerCapture(e.pointerId); } catch (x) { } });
@@ -601,6 +607,109 @@
     });
   }
 
+  // ---------- tour guidato: un riflettore si sposta sulle parti dell'app, un "dito" mostra i gesti, una scheda li spiega
+  const TOUR = [
+    { t: 'Benvenuto in SpiceGenie', x: 'Componi dry rub e mix di spezie guardando il loro profilo di gusto. Ti faccio fare un giro di un minuto.', logo: true, punti: ['Scegli un profilo da raggiungere', 'Dosa gli ingredienti e guarda il grafico muoversi', 'Scopri su quale carne funziona'] },
+    { cap: 'Orientarsi', sel: 'nav.giu', t: 'Cinque sezioni', x: 'Ti muovi da qui. Si parte da Target, si lavora in Componi, si controlla in Carni. Ricettario e Speziale sono i tuoi archivi.', az: 'nav' },
+    { cap: 'Target', v: 'target', sel: '#tSeg', t: 'Da cosa vuoi partire', x: 'Tre strade: uno stile regionale, un rub commerciale da replicare, oppure il taglio di carne che hai.', az: 'tseg' },
+    { cap: 'Target', v: 'target', sel: '#tLista .tc', t: 'Una scheda per ogni profilo', x: '"Usa come target" porta le sue dosi nella tua ricetta. "Solo confronto" tiene la tua e cambia solo il tratteggio. La stella segna i preferiti.', az: 'scheda' },
+    { cap: 'Componi', v: 'componi', sel: '#fisso', t: 'Il grafico del gusto', x: 'La forma colorata è il tuo rub su nove assi, il tratteggio bianco è il target. In alto la fedeltà dice quanto sei vicino.' },
+    { cap: 'Componi', v: 'componi', sel: '#fisso', t: 'Si muove con la ricetta', x: 'Guarda: sto cambiando i grammi del primo ingrediente. La forma si sposta e la fedeltà cambia in tempo reale.', az: 'demo' },
+    { cap: 'Componi', v: 'componi', sel: '#fisso', t: 'Un profilo alla volta', x: 'Rub, Target e Carne si accendono e si spengono. Li sto provando io: prima tolgo il target, poi aggiungo la carne.', az: 'leg' },
+    { cap: 'Componi', v: 'componi', sel: '#ricetta .ing', t: 'La ricetta', x: 'Ogni riga è un ingrediente con i suoi grammi: usa − e + o scrivi il numero. Sopra cerchi e aggiungi, sotto porti il totale alla quantità che vuoi.', az: 'passo' },
+    { cap: 'Componi', v: 'componi', sel: () => $('taglio').closest('.card'), t: 'Quanto rub sulla carne', x: 'Scegli taglio, cottura e chili: ti dice i grammi di rub che servono e quanto sale porti per chilo.' },
+    { cap: 'Carni', v: 'carni', sel: '#cLista .card', t: 'L\'intesa con la carne', x: 'Per ogni taglio un numero da 0 a 100 dice quanto il tuo rub è adatto, e ti spiega perché.', az: 'carni' },
+    { cap: 'Ricettario', v: 'componi', sel: '#salva', t: 'Salva il tuo rub', x: 'Dagli un nome e premi Salva: vola nel Ricettario, da dove lo riapri o lo usi come target.', az: 'salva' },
+    { cap: 'Speziale', v: 'dati', sel: '#dLista .dr', t: 'Tutti gli ingredienti', x: 'Tocca un ingrediente per vedere il suo profilo e correggere i punteggi dopo un assaggio. Ne apro uno.', az: 'spezia' },
+    { t: 'Sei pronto', x: 'I numeri sono stime da tarare con le tue prove. Questo giro lo rivedi quando vuoi dal punto interrogativo in alto.', logo: true, fine: true }
+  ];
+  let tourI = -1, tourDemo = null, tourTimer = [], tourPulisci = null, tourForza = null;
+  const tourEl = st => tourForza || (typeof st.sel === 'function' ? st.sel() : st.sel ? document.querySelector(st.sel) : null);
+  const dopoMs = (ms, f) => { const i = tourI; tourTimer.push(setTimeout(() => { if (tourI === i) f(); }, ms)); };
+  const fermo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function dito(el, tocca) {
+    const d = $('tourDito'); if (!el || fermo()) { d.hidden = true; return; }
+    const r = el.getBoundingClientRect(); d.hidden = false; d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height / 2) + 'px';
+    if (tocca) dopoMs(560, () => { d.classList.remove('tocca'); void d.offsetWidth; d.classList.add('tocca'); });
+  }
+  function tourFerma() {
+    tourTimer.forEach(clearTimeout); tourTimer = []; $('tourDito').hidden = true; tourForza = null;
+    document.querySelectorAll('.tourAcceso').forEach(e => e.classList.remove('tourAcceso'));
+    if (tourDemo) { cancelAnimationFrame(tourDemo.raf); const it = S.items[0]; if (it && tourDemo.id === it.id) { it.g = tourDemo.g; const inp = $('g-0'); if (inp) inp.value = it.g; ricalcola(false); } tourDemo = null; }
+    if (tourPulisci) { const f = tourPulisci; tourPulisci = null; f(); }
+  }
+  const AZIONI = {
+    nav() { const tabs = [...document.querySelectorAll('nav.giu a')]; let k = 0; const giro = () => { tabs.forEach(t => t.classList.remove('tourAcceso')); const t = tabs[k % tabs.length]; t.classList.add('tourAcceso'); dito(t, true); k++; dopoMs(950, giro); }; giro(); },
+    tseg() { const b = [...document.querySelectorAll('#tSeg button')]; let k = 0; const giro = () => { b.forEach(x => x.classList.remove('tourAcceso')); const x = b[k % b.length]; if (!x) return; x.classList.add('tourAcceso'); dito(x, true); k++; dopoMs(1100, giro); }; giro(); },
+    scheda() { const c = document.querySelector('#tLista .tc'); if (!c) return; const giro = () => { dito(c.querySelector('[data-load]'), true); dopoMs(1500, () => { dito(c.querySelector('[data-t]'), true); dopoMs(1500, () => { dito(c.querySelector('[data-fav]'), true); dopoMs(1500, giro); }); }); }; giro(); },
+    demo() {
+      const it = S.items[0]; if (!it || fermo()) return;
+      tourDemo = { id: it.id, g: it.g, raf: 0 }; const t0 = performance.now(), base = it.g, amp = Math.max(20, base * 0.9);
+      const passo = t => { if (!tourDemo) return; const k = (t - t0) / 2600; it.g = Math.round((base + amp * (0.5 - 0.5 * Math.cos(k * 2 * Math.PI))) * 10) / 10; const inp = $('g-0'); if (inp) inp.value = it.g; ricalcola(false); tourDemo.raf = requestAnimationFrame(passo); };
+      tourDemo.raf = requestAnimationFrame(passo);
+    },
+    leg() {
+      const prima = { tgt: S.vedi.tgt, rub: S.vedi.rub, carne: S.carne }; tourPulisci = () => { S.vedi.tgt = prima.tgt; S.vedi.rub = prima.rub; S.carne = prima.carne; ricalcola(false); };
+      if (fermo()) return; const bt = k => document.querySelector('#leg [data-liv="' + k + '"]');
+      const giro = () => { S.vedi.tgt = true; S.vedi.rub = true; S.carne = false; ricalcola(false); dito(bt('tgt'), true);
+        dopoMs(900, () => { S.vedi.tgt = false; ricalcola(false); dopoMs(1300, () => { S.vedi.tgt = true; ricalcola(false); dito(bt('carne'), true);
+          dopoMs(900, () => { S.carne = true; ricalcola(false); tourPos(); dopoMs(1700, () => { S.carne = false; ricalcola(false); tourPos(); dopoMs(700, giro); }); }); }); }); };
+      giro();
+    },
+    passo() { const r = document.querySelector('#ricetta .ing'); if (!r) return; const piu = r.querySelector('[data-d="1"]'), meno = r.querySelector('[data-d="-1"]'); const giro = () => { dito(piu, true); dopoMs(1300, () => { dito(meno, true); dopoMs(1300, giro); }); }; giro(); },
+    carni() { const b = [...document.querySelectorAll('#cSeg button')]; let k = 1; const giro = () => { const x = b[k % b.length]; if (!x) return; dito(x, true); k++; dopoMs(1200, giro); }; dopoMs(500, giro); },
+    salva() { const giro = () => { dito($('salva'), true); dopoMs(750, () => { vola(S.nome || 'Il tuo rub'); dopoMs(2100, giro); }); }; giro(); },
+    spezia() {
+      const riga = document.querySelector('#dLista .dn'); if (!riga) return; tourPulisci = () => { dAperto = null; rDati(); };
+      dito(riga, true); dopoMs(1100, () => { dAperto = riga.dataset.det; rDati(); $('tourDito').hidden = true; dopoMs(60, () => { tourForza = document.querySelector('.pann'); tourPos(); }); });
+    }
+  };
+  function tourPos() {
+    if (tourI < 0) return; const st = TOUR[tourI], el = tourEl(st), b = $('tourBuco'), c = $('tourCard'), fr = $('tourFreccia'), W = innerWidth, H = innerHeight, ch = c.offsetHeight, cw = c.offsetWidth;
+    if (!el) { b.classList.add('vuoto'); fr.className = ''; Object.assign(b.style, { top: H / 2 + 'px', left: W / 2 + 'px', width: '0px', height: '0px' }); c.style.top = Math.max(12, (H - ch) / 2) + 'px'; c.style.left = (W - cw) / 2 + 'px'; return; }
+    const r = el.getBoundingClientRect(), top = Math.max(6, r.top - 6), left = Math.max(6, r.left - 6), bot = Math.min(H - 6, r.bottom + 6), rig = Math.min(W - 6, r.right + 6);
+    b.classList.remove('vuoto'); Object.assign(b.style, { top: top + 'px', left: left + 'px', width: (rig - left) + 'px', height: (bot - top) + 'px' });
+    const sotto = H - bot - 16 >= ch, sopra = !sotto && top - 16 >= ch;
+    const y = sotto ? bot + 16 : sopra ? top - 16 - ch : Math.max(12, H - ch - 12), x = Math.max(12, Math.min(W - cw - 12, (left + rig) / 2 - cw / 2));
+    c.style.top = y + 'px'; c.style.left = x + 'px';
+    fr.className = sotto ? 'su' : sopra ? 'giu' : ''; fr.style.left = Math.max(18, Math.min(cw - 32, (left + rig) / 2 - x - 7)) + 'px';
+  }
+  function coriandoli() {
+    if (fermo() || !document.body.animate) return; const c = $('tourCard').getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + 70;
+    for (let k = 0; k < 34; k++) {
+      const e = document.createElement('div'); e.className = 'coriandolo'; e.style.background = AX[k % NA].c; e.style.left = cx + 'px'; e.style.top = cy + 'px'; document.body.appendChild(e);
+      const an = Math.random() * Math.PI * 2, d = 90 + Math.random() * 170;
+      e.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(' + Math.cos(an) * d + 'px,' + (Math.sin(an) * d * 0.8 - 40) + 'px) rotate(' + (Math.random() * 540 - 270) + 'deg)', opacity: 1, offset: 0.6 }, { transform: 'translate(' + Math.cos(an) * d * 1.15 + 'px,' + (Math.sin(an) * d * 0.8 + 120) + 'px) rotate(' + (Math.random() * 720 - 360) + 'deg)', opacity: 0 }], { duration: 1500 + Math.random() * 700, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => e.remove();
+    }
+  }
+  function tourVai(i) {
+    tourFerma();
+    if (i < 0 || i >= TOUR.length) { $('tour').hidden = true; tourI = -1; ls.set('sg_tour', 1); return; }
+    tourI = i; const st = TOUR[i], c = $('tourCard');
+    $('tour').hidden = false; c.classList.toggle('grande', !!st.logo);
+    $('tourPassi').innerHTML = TOUR.slice(1, -1).map((_, k) => '<i class="' + (k < i ? 'f' : '') + '"></i>').join('');
+    $('tourCap').textContent = st.cap || ''; $('tourNum').textContent = st.logo ? '' : i + ' di ' + (TOUR.length - 2);
+    $('tourT').textContent = st.t; $('tourX').textContent = st.x;
+    const pu = $('tourPunti'); pu.hidden = !st.punti; pu.innerHTML = (st.punti || []).map((p, k) => '<li><b>' + (k + 1) + '</b><span>' + esc(p) + '</span></li>').join('');
+    const lg = $('tourLogo'); lg.classList.toggle('si', !!st.logo);
+    if (st.logo && !lg.firstChild) lg.innerHTML = document.querySelector('.marca svg').outerHTML.replace(/viewBox="[^"]*"/, 'viewBox="0 0 512 512"').replace(/width="\d+" height="\d+" style="[^"]*"/, '');
+    $('tourIndietro').hidden = i === 0; $('tourSalta').hidden = i === TOUR.length - 1;
+    $('tourAvanti').textContent = i === 0 ? 'Inizia il giro' : st.fine ? 'Scegli il primo target' : 'Avanti';
+    [$('tourT'), $('tourX')].forEach(e => { e.classList.remove('cont'); void e.offsetWidth; e.classList.add('cont'); });
+    const dopo = () => { const el = tourEl(st); if (el) el.scrollIntoView({ block: 'center' }); requestAnimationFrame(() => { tourPos(); if (st.fine) dopoMs(350, coriandoli); if (st.az && AZIONI[st.az]) dopoMs(650, () => AZIONI[st.az]()); }); };
+    if (st.v && vistaAttiva() !== st.v) { location.hash = st.v; setTimeout(dopo, 90); } else dopo();
+    $('tourAvanti').focus({ preventScroll: true });
+  }
+  function tourEventi() {
+    $('tourApri').addEventListener('click', () => tourVai(0));
+    $('tourAvanti').addEventListener('click', () => { if (tourI === TOUR.length - 1) { tourVai(-1); vai('target'); } else tourVai(tourI + 1); });
+    $('tourIndietro').addEventListener('click', () => tourVai(tourI - 1));
+    $('tourSalta').addEventListener('click', () => tourVai(-1));
+    addEventListener('resize', tourPos); addEventListener('scroll', tourPos, { passive: true });
+    addEventListener('keydown', e => { if (tourI < 0) return; if (e.key === 'Escape') tourVai(-1); else if (e.key === 'ArrowRight') tourVai(Math.min(TOUR.length - 1, tourI + 1)); else if (e.key === 'ArrowLeft' && tourI > 0) tourVai(tourI - 1); });
+    if (!ls.get('sg_tour', 0)) setTimeout(() => { if (tourI < 0 && $('guardia').hidden) tourVai(0); }, 700);
+  }
+
   // ---------- nuvola (ricettario comune)
   async function collega() {
     if (!(window.claude && window.claude.use)) return;
@@ -636,10 +745,11 @@
     dispensa = null; S.soloDisp = false;   // la dispensa per ora non si usa
     if (!trova(D.TAGLI, S.taglio)) { S.taglio = 'spare_ribs'; S.cott = 'ls'; }
     if (typeof S.base !== 'string') S.base = firma();
+    if (typeof S.baseNome !== 'string') S.baseNome = S.nome || '';
     if (!S.vedi || typeof S.vedi !== 'object') S.vedi = { rub: true, tgt: true };
     $('nome').value = S.nome || ''; $('kg').value = S.kg; $('maxN').value = S.maxN; $('soloDisp').checked = !!S.soloDisp;
-    rTagli(); eventi(); ricalcola(true); mostra();
-    if (S.esempio) msg('È una ricetta di esempio: modificala o premi Svuota.');
+    rTagli(); eventi(); ricalcola(true); mostra(); tourEventi();
+    if (S.esempio && ls.get('sg_tour', 0)) msg('È una ricetta di esempio: modificala o premi Svuota.');
     collega();
   }
   const hot = window.claude && window.claude.hot;
