@@ -62,7 +62,30 @@
     const zm = M < 9.99; $('cristallo').style.touchAction = zm ? 'none' : 'pan-y'; $('cristallo').style.cursor = zm ? 'grab' : 'zoom-in';
   }
   // ruota 2D: vista dall'alto, ferma, la più leggibile
+  // prova: con acceso solo "Carne" la ruota cambia assi e mostra il carattere proprio del taglio (sette voci, scala fissa 0-10)
+  function soloCarne() { return !!(S.carne && taglio() && !S.vedi.rub && !(T && S.vedi.tgt)); }
+  function disegnaCarne(svg) {
+    const tg = taglio(), m0 = E.carne(tg), m = {}, assi = E.CARNE_ASSI, n = assi.length, R = 70, CY = 4, C = '#7fd4ff';
+    assi.forEach(x => { m[x[0]] = Math.round(m0[x[0]]); });
+    const pos = (a, v) => { const th = 2 * Math.PI * a / n - Math.PI / 2, r = R * v / 10; return [r * Math.cos(th), CY + r * Math.sin(th)]; };
+    const xy = q => q[0].toFixed(1) + ',' + q[1].toFixed(1), giro = v => assi.map((_, a) => xy(pos(a, v))).join(' ');
+    let o = '';
+    for (let lv = 2.5; lv <= 10.01; lv += 2.5) o += '<polygon points="' + giro(lv) + '" fill="none" stroke="' + (lv > 9.9 ? '#596273' : '#3a414d') + '" stroke-width="' + (lv > 9.9 ? 1 : lv === 5 ? 0.7 : 0.4) + '"/>';
+    assi.forEach((_, a) => { o += '<path d="M0,' + CY + 'L' + xy(pos(a, 10)) + '" stroke="' + C + '" stroke-opacity=".3" stroke-width=".7"/>'; });
+    const v = assi.map((x, a) => pos(a, Math.max(0.25, m[x[0]])));
+    o += '<polygon points="' + v.map(xy).join(' ') + '" fill="' + C + '" fill-opacity=".3" stroke="' + C + '" stroke-width="1.6" stroke-linejoin="round"/>';
+    v.forEach(q => { o += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.2" fill="' + C + '" stroke="#14171c" stroke-width=".6"/>'; });
+    o += '<text x="2" y="' + (pos(0, 5)[1] - 1.5).toFixed(1) + '" style="font-size:7px;fill:#a09c95;cursor:default">5</text>';
+    assi.forEach((x, a) => {
+      const q = pos(a, 11.6), anc = q[0] > 12 ? 'start' : q[0] < -12 ? 'end' : 'middle';
+      o += '<text x="' + q[0].toFixed(1) + '" y="' + (q[1] + 4).toFixed(1) + '" text-anchor="' + anc + '" style="cursor:default">' + x[1] + ' <tspan style="fill:' + C + ';font-weight:700">' + f1(m[x[0]]) + '</tspan></text>';
+    });
+    const agg = E.aggettivi(tg);
+    o += '<text x="0" y="111" text-anchor="middle" style="font-size:7.5px;fill:#a09c95;cursor:default">' + esc(tg.nome) + (agg.length ? ' · ' + esc(agg.join(', ')) : '') + '</text>';
+    svg.innerHTML = o;
+  }
   function disegna2d(svg) {
+    if (soloCarne()) return disegnaCarne(svg);
     // zoom vero: tutto si ingrandisce attorno al centro mantenendo le proporzioni; ciò che esce dal bordo viene tagliato
     const M = scala(), R = 80, CY = 6, pos = (a, v) => { const th = 2 * Math.PI * a / NA - Math.PI / 2, r = R * v / M; return [r * Math.cos(th), CY + r * Math.sin(th)]; };
     const pos2 = a => { const th = 2 * Math.PI * a / NA - Math.PI / 2; return [R * 1.16 * Math.cos(th), CY + R * 1.16 * Math.sin(th)]; };
@@ -166,9 +189,9 @@
       const m = E.carne(tg), agg = E.aggettivi(tg), nome = tg.nome.split(' (')[0];
       let h = '<div class="cid"><div class="riga" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0;flex:1 1 130px"><b>' + esc(nome) + '</b><div class="tenue">' + esc(agg.join(', ') || 'equilibrata') + '</div></div>';
       if (S.items.length) { const ab = E.abbina(ric(), tg, S.cott), pt = Math.round(ab.punti), cl = pt >= 70 ? 'ok' : pt >= 50 ? 'warn' : 'bad'; h += '<div class="indic st ' + cl + '" title="Intesa tra il rub e questo taglio, da 0 a 100"><span class="num" style="font-family:var(--disp);font-size:1.1rem;line-height:1">' + pt + '</span><span>' + (pt >= 70 ? 'buona intesa' : pt >= 50 ? 'intesa media' : 'poca intesa') + '</span></div>'; }
-      h += '</div><div class="barre cb7">' + E.CARNE_ASSI.map(x => '<span>' + x[1] + '</span><div class="bar"><span style="width:' + m[x[0]] * 10 + '%;background:#7fd4ff"></span></div><div class="num pic">' + f1(m[x[0]]) + '</div>').join('') + '</div>';
+      h += '</div><div class="barre cb7">' + E.CARNE_ASSI.map(x => '<span>' + x[1] + '</span><div class="bar"><span style="width:' + Math.round(m[x[0]]) * 10 + '%;background:#7fd4ff"></span></div><div class="num pic">' + Math.round(m[x[0]]) + '</div>').join('') + '</div>';
       if (S.items.length) h += E.consigli(ric(), tg, S.cott).map(x => '<div class="reg ' + x.l + '"><b></b><span>' + esc(x.s) + '</span></div>').join('');
-      cn.innerHTML = h + '<div class="tenue" style="margin-top:6px">La forma azzurra sul grafico è il sapore proprio della carne sugli stessi assi del rub: porta dolcezza e umami, non piccante. Il taglio si cambia in Dosaggio.</div></div>';
+      cn.innerHTML = h + '</div>';
     }
 
     const k = E.COTTURA[S.cott] || E.COTTURA.ls;
@@ -230,7 +253,16 @@
   // grafico a tutto schermo: restano il nome del target, la fedeltà, gli interruttori e il pulsante per chiudere
   function pieno(v) { $('grafBlocco').classList.toggle('pieno', v); document.body.classList.toggle('gpieno', v); if (v) { rPieno(); $('zChiudi').focus(); } }
   function rPieno() { if (!$('grafBlocco').classList.contains('pieno')) return; $('pienoNome').textContent = $('targetNome').textContent; const f = $('pienoFed'), o = $('fedBox'); f.className = o.className; f.innerHTML = o.innerHTML.replace(/ id="[^"]*"/g, ''); f.hidden = o.hidden; }
-  function rSalva() { const b = $('salva'), on = S.items.length > 0 && (sporco() || (S.nome || '') !== (S.baseNome || '')); b.disabled = !on; b.title = on ? 'Salva nel ricettario' : 'Nessuna modifica da salvare'; }
+  let barNo = false, barForza = false;
+  function rSalva() {
+    const b = $('salva'), bar = $('salvaBar'), on = S.items.length > 0 && (sporco() || (S.nome || '') !== (S.baseNome || ''));
+    b.disabled = !on; if (!on && document.activeElement === b) b.blur();
+    // la barra compare da sola quando c'è da salvare; la X la nasconde e il tondino in basso a destra la riapre
+    if (!on && !barForza) barNo = false;
+    const comp = vistaAttiva() === 'componi', su = comp && !barNo && (on || barForza || document.activeElement === $('nome'));
+    bar.classList.toggle('su', su); document.body.classList.toggle('conSalva', su);
+    const mini = $('salvaMini'); mini.classList.toggle('su', comp && !su && S.items.length > 0); mini.classList.toggle('daSalvare', on);
+  }
   const sporco = () => S.items.length > 0 && firma() !== S.base;
   let inAttesa = null;
   function conGuardia(azione) {
@@ -285,7 +317,7 @@
   function rTarget() {
     const T0 = targetInfo();
     $('tAttuale').innerHTML = T0 ? '<div class="card attuale"><div style="min-width:0"><div class="occh">Target attuale</div><div class="tn">' + esc(T0.nome) + '</div><div style="margin-top:6px">' + gusti(T0.r) + '</div></div><div class="riga"><a class="bott" href="#componi">Vai a comporre</a><button type="button" class="perico" id="tTogli">Rimuovi il target</button></div></div>' : '<div class="card tenue">Nessun target scelto. Puoi anche comporre senza target: vedrai solo il profilo del tuo rub.</div>';
-    const SEG = [['stile', 'Stile', D.STILI.length + ' profili regionali: Texas, Cajun, Jerk, Mediterraneo…'], ['comm', 'Rub commerciale', D.COMM.length + ' prodotti JS1599 da replicare, con dosi stimate'], ['taglio', 'Taglio di carne', D.TAGLI.length + ' tagli: parti dal profilo ideale per la carne che hai']];
+    const SEG = [['stile', 'Stile', D.STILI.length + ' profili regionali'], ['comm', 'Rub commerciale', D.COMM.length + ' prodotti'], ['taglio', 'Taglio di carne', D.TAGLI.length + ' tagli']];
     $('tSeg').innerHTML = SEG.map(x => '<button type="button" class="' + (tSeg === x[0] ? 'on' : '') + '" data-seg="' + x[0] + '" aria-pressed="' + (tSeg === x[0]) + '">' + IC[x[0]] + '<span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></button>').join('');
     $('tPasso2').textContent = tSeg === 'stile' ? 'Scegli lo stile' : tSeg === 'comm' ? 'Scegli il rub da replicare' : 'Scegli il taglio';
     const lista = tSeg === 'stile' ? D.STILI : tSeg === 'comm' ? D.COMM : D.TAGLI, ch = x => tSeg + ':' + x.id;
@@ -418,7 +450,7 @@
   function mostra() {
     const v = vistaAttiva();
     VISTE.forEach(x => $('v-' + x).classList.toggle('on', x === v));
-    $('nome').hidden = $('salva').hidden = v !== 'componi';
+    rSalva();
     document.querySelectorAll('nav.giu a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
     if (v === 'target') rTarget(); if (v === 'carni') rCarni(); if (v === 'ricettario') rRicettario(); if (v === 'dati') rDati(); if (v === 'componi') disegna();
     window.scrollTo(0, 0);
@@ -498,7 +530,10 @@
     const ripiega = v => { S.grafChiuso = v; $('fisso').classList.toggle('chiuso', v); $('ripiega').setAttribute('aria-expanded', !v); $('ripiega').setAttribute('aria-label', v ? 'Mostra il grafico' : 'Riduci il grafico'); ls.set('sg_stato', S); };
     $('ripiega').addEventListener('click', () => ripiega(!S.grafChiuso)); ripiega(!!S.grafChiuso);
     if (matchMedia('(max-width:899px)').matches) $('opzGraf').open = false;
-    $('salva').addEventListener('click', salva);
+    $('salva').addEventListener('click', () => { if (salva() !== false) { barForza = false; rSalva(); } });
+    $('salvaChiudi').addEventListener('click', () => { barNo = true; barForza = false; $('nome').blur(); rSalva(); });
+    $('salvaMini').addEventListener('click', () => { barNo = false; barForza = true; rSalva(); });
+    $('nome').addEventListener('blur', () => setTimeout(rSalva, 0));
     $('nuovo').addEventListener('click', () => { ricorda(); msg('Ricetta svuotata.', true); S.mod = null; S.items = []; S.nome = ''; S.editId = null; S.esempio = false; $('nome').value = ''; segnaPulito(); ricalcola(true); });
     $('copia').addEventListener('click', async () => {
       const t = tot(), txt = (S.nome || 'Rub') + ' (' + Math.round(t) + ' g)\n' + S.items.slice().sort((a, b) => b.g - a.g).map(i => '- ' + E.map[i.id].nome + ': ' + f1(i.g) + ' g (' + f1(i.g / t * 100) + '%)').join('\n');
@@ -619,7 +654,7 @@
     { cap: 'Componi', v: 'componi', sel: '#ricetta .ing', t: 'La ricetta', x: 'Ogni riga è un ingrediente con i suoi grammi: usa − e + o scrivi il numero. Sopra cerchi e aggiungi, sotto porti il totale alla quantità che vuoi.', az: 'passo' },
     { cap: 'Componi', v: 'componi', sel: () => $('taglio').closest('.card'), t: 'Quanto rub sulla carne', x: 'Scegli taglio, cottura e chili: ti dice i grammi di rub che servono e quanto sale porti per chilo.' },
     { cap: 'Carni', v: 'carni', sel: '#cLista .card', t: 'L\'intesa con la carne', x: 'Per ogni taglio un numero da 0 a 100 dice quanto il tuo rub è adatto, e ti spiega perché.', az: 'carni' },
-    { cap: 'Ricettario', v: 'componi', sel: '#salva', t: 'Salva il tuo rub', x: 'Dagli un nome e premi Salva: vola nel Ricettario, da dove lo riapri o lo usi come target.', az: 'salva' },
+    { cap: 'Ricettario', v: 'componi', sel: '#salvaBar', t: 'Salva il tuo rub', x: 'Appena cambi qualcosa compare questa barra: dai un nome al rub e premi Salva. Vola nel Ricettario, da dove lo riapri o lo usi come target.', az: 'salva' },
     { cap: 'Speziale', v: 'dati', sel: '#dLista .dr', t: 'Tutti gli ingredienti', x: 'Tocca un ingrediente per vedere il suo profilo e correggere i punteggi dopo un assaggio. Ne apro uno.', az: 'spezia' },
     { t: 'Sei pronto', x: 'I numeri sono stime da tarare con le tue prove. Questo giro lo rivedi quando vuoi dal punto interrogativo in alto.', logo: true, fine: true }
   ];
@@ -658,7 +693,7 @@
     },
     passo() { const r = document.querySelector('#ricetta .ing'); if (!r) return; const piu = r.querySelector('[data-d="1"]'), meno = r.querySelector('[data-d="-1"]'); const giro = () => { dito(piu, true); dopoMs(1300, () => { dito(meno, true); dopoMs(1300, giro); }); }; giro(); },
     carni() { const b = [...document.querySelectorAll('#cSeg button')]; let k = 1; const giro = () => { const x = b[k % b.length]; if (!x) return; dito(x, true); k++; dopoMs(1200, giro); }; dopoMs(500, giro); },
-    salva() { const giro = () => { dito($('salva'), true); dopoMs(750, () => { vola(S.nome || 'Il tuo rub'); dopoMs(2100, giro); }); }; giro(); },
+    salva() { tourPos(); const giro = () => { dito($('salva'), true); dopoMs(750, () => { vola(S.nome || 'Il tuo rub'); dopoMs(2100, giro); }); }; giro(); },
     spezia() {
       const riga = document.querySelector('#dLista .dn'); if (!riga) return; tourPulisci = () => { dAperto = null; rDati(); };
       dito(riga, true); dopoMs(1100, () => { dAperto = riga.dataset.det; rDati(); $('tourDito').hidden = true; dopoMs(60, () => { tourForza = document.querySelector('.pann'); tourPos(); }); });
@@ -684,6 +719,7 @@
   }
   function tourVai(i) {
     tourFerma();
+    document.body.classList.toggle('tourSalva', i >= 0 && i < TOUR.length && TOUR[i].az === 'salva');
     if (i < 0 || i >= TOUR.length) { $('tour').hidden = true; tourI = -1; ls.set('sg_tour', 1); return; }
     tourI = i; const st = TOUR[i], c = $('tourCard');
     $('tour').hidden = false; c.classList.toggle('grande', !!st.logo);
