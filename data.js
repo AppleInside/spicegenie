@@ -207,6 +207,10 @@
     pollo: [7, 4, 4, 3, 3, 5, 4, 3, 0.5],
     agnello: [7, 1.5, 3, 4, 2, 6, 4, 5, 1]
   };
+  // Carattere proprio della carne, per animale (0-10): umami, ferroso, selvatico, dolcezza di base
+  const CARNE_BASE = { manzo: { uma: 7, fer: 5, sel: 1, dol: 3 }, maiale: { uma: 5, fer: 2, sel: 1, dol: 5 }, pollo: { uma: 4, fer: 1, sel: 0.5, dol: 3 }, agnello: { uma: 6, fer: 4, sel: 6, dol: 3 } };
+  // Collagene e tessuto connettivo per taglio (0-10): alto = taglio da cottura lunga
+  const COLLAGENE = { brisket: 8, beef_ribs: 8, chuck: 8, guancia: 10, picanha: 3, costata: 2, tri_tip: 3, bavetta: 4, flank: 4, diaframma: 4, asado_tira: 6, filetto_manzo: 1, hamburger: 2, spare_ribs: 7, baby_back: 5, pulled_pork: 8, pancia: 6, porchetta_t: 6, lonza: 1, filetto_maiale: 1, braciola: 2, ali: 5, cosce: 4, petto: 1, pollo_intero: 3, tacchino: 1, costolette_agnello: 2, cosciotto: 4, spalla_agnello: 8, spiedini_agnello: 3 };
   const COTTURE = { ls: 'Low & slow', hf: 'Hot & fast' };
 
   // Taglio: [id, nome, animale, grasso 1-5, intensità 1-5, cotture (la prima è la più usata), sale g/kg, correzioni al profilo, nota]
@@ -245,7 +249,7 @@
 
   const toIng = a => Object.assign({ id: a[0], nome: a[1], cat: a[2], v: a[3], pot: a[4], c: a[5], na: 0, z: 0, al: [] }, a[6] || {});
   G.SGDATA = {
-    AXES, BASE, COTTURE,
+    AXES, BASE, COTTURE, CARNE_BASE, COLLAGENE,
     ING: I.map(toIng),
     STILI: S.map(a => ({ id: a[0], nome: a[1], area: a[2], desc: a[3], ric: a[4] })),
     COMM: C.map(a => ({ id: a[0], nome: a[1], marca: a[2], conf: a[3], fonte: a[4], nota: a[5], ric: a[6] })),

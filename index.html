@@ -44,14 +44,14 @@ main{max-width:1080px;margin:0 auto;padding:12px 16px 24px}
 .col{display:flex;flex-direction:column;gap:12px;min-width:0}
 .griglia{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:860px){.griglia.due{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}}
-header.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:1080px;margin:0 auto;padding:12px 16px 0}
+header.top{display:flex;gap:10px;align-items:center;padding:10px max(16px,calc((100% - 1048px)/2));background:var(--sup);border-bottom:1px solid var(--linea);box-shadow:0 2px 10px rgba(0,0,0,.35);position:relative;z-index:5}
 .marca{font-family:var(--disp);font-weight:700;font-size:1.35rem;letter-spacing:-.01em}
 .marca b{color:var(--acc)}
 #nome{flex:1 1 90px;min-width:0}
 header.top{flex-wrap:nowrap}
 @media (max-width:430px){.marca{font-size:1.1rem}}
 nav.giu{position:fixed;left:0;right:0;bottom:0;background:#303846;border-top:2px solid var(--acc);box-shadow:0 -6px 18px rgba(0,0,0,.45);display:flex;justify-content:center;gap:4px;z-index:5;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav.giu a{flex:1 1 0;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;color:#e4e0d8;text-decoration:none;font-size:.78rem;font-weight:600;border-radius:10px}
+nav.giu a{flex:1 1 0;min-width:0;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;color:#e4e0d8;text-decoration:none;font-size:.78rem;font-weight:600;border-radius:10px}
 nav.giu a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.giu a:hover{background:#3b4454}
 nav.giu a.on{background:var(--acc);color:var(--acc-txt)}
@@ -59,6 +59,17 @@ nav.giu a.on{background:var(--acc);color:var(--acc-txt)}
 .pill.alta{border-color:var(--ok);color:var(--ok)} .pill.media{border-color:var(--warn);color:var(--warn)} .pill.bassa{border-color:var(--bad);color:var(--bad)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button.on{background:var(--acc);color:var(--acc-txt);border-color:var(--acc)}
+/* schermi molto stretti (sotto 360px): niente scritta del marchio, voci di menu più piccole */
+@media (max-width:359px){
+  main{padding-left:12px;padding-right:12px}
+  .marca{font-size:0;gap:0} .marca svg{margin-right:0!important}
+  nav.giu{gap:0;padding-left:2px;padding-right:2px} nav.giu a{font-size:.62rem;padding:6px 0;letter-spacing:-.01em}
+  .fisso{margin:0 -12px!important}
+  .indic #fedLab{display:none}
+  .card{padding:12px}
+  .passo button{width:36px} .passo input{width:52px} .ico{width:38px}
+  .stat{grid-template-columns:1fr 1fr}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -79,12 +90,25 @@ nav.giu a.on{background:var(--acc);color:var(--acc-txt)}
   .banco{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start;gap:16px}
   .leggi{position:sticky;top:12px;max-height:calc(100vh - 110px);overflow:auto;border-radius:12px;scrollbar-width:none}
   .leggi::-webkit-scrollbar{display:none}
-  #mini{display:none!important}
 }
-#mini{position:sticky;top:0;z-index:4;margin:0 -16px;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--linea);display:flex;gap:12px;align-items:center;cursor:pointer;border-left:0;border-right:0;border-top:0;border-radius:0;width:calc(100% + 32px);text-align:left}
-#mini .mn{flex:1;min-width:0;font-family:var(--disp);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mini .mini-p{width:86px;flex:none;height:28px}
-#mini .mf{font-family:var(--disp);font-weight:700;font-size:1.3rem}
+#ripiega{display:none;width:36px;min-height:36px;flex:none}
+details.piega.primo{margin-top:0;border-top:0} details.piega.primo summary{padding-top:0}
+@media (max-width:899px){
+  /* telefono: il grafico resta fisso in alto, i comandi scorrono sotto */
+  .leggi{display:contents}
+  .fisso{position:sticky;top:0;z-index:4;margin:0 -16px;border-radius:0 0 14px 14px;border-left:0;border-right:0;border-top:0;padding:8px 14px 10px;box-shadow:0 10px 20px rgba(0,0,0,.45)}
+  .fisso .occh,.fisso .mostraLab{display:none}
+  .fisso .hero{gap:8px;margin:0}
+  .fisso .tnome{font-size:1.15rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fisso .indic{padding:4px 10px;font-size:.78rem} .fisso .indic #fed{font-size:1.05rem}
+  .fisso #cristallo{max-height:31vh}
+  .fisso .graf{margin-top:2px}
+  .fisso .lgb{min-height:36px;padding:5px 6px;font-size:.84rem} .fisso .lgb svg{width:17px;height:17px}
+  .fisso #asseDett:empty{display:none} .fisso #asseDett{margin-top:6px!important;font-size:.78rem}
+  #ripiega{display:inline-flex}
+  .fisso.chiuso #grafBlocco{display:none}
+  .fisso.chiuso #ripiega svg{transform:rotate(180deg)}
+}
 #cristallo{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none;cursor:zoom-in}
 #cristallo text{font-family:var(--corpo);font-size:11px;fill:var(--txt);cursor:pointer}
 #cristallo text.sel{font-weight:600;fill:var(--acc)}
@@ -97,7 +121,7 @@ nav.giu a.on{background:var(--acc);color:var(--acc-txt)}
 .graf.pieno svg{flex:1;min-height:0;height:100%}
 .hero{display:flex;gap:14px;justify-content:space-between;align-items:center;margin-top:2px}
 .occh{font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
-.tnome{font-family:var(--disp);font-weight:700;font-size:clamp(1.6rem,6.4vw,2.2rem);line-height:1.08;letter-spacing:-.01em;margin:0;min-width:0;overflow-wrap:anywhere;text-wrap:balance}
+.tnome{font-family:var(--disp);font-weight:700;font-size:clamp(1.6rem,6.4vw,2.2rem);line-height:1.08;letter-spacing:-.01em;margin:0;min-width:0;overflow-wrap:break-word;text-wrap:balance}
 .indic{flex:none;display:inline-flex;gap:7px;align-items:baseline;border:1.5px solid var(--linea);border-radius:99px;padding:6px 14px;font-size:.9rem;font-weight:600;white-space:nowrap}
 .indic #fed{font-family:var(--disp);font-size:1.3rem;font-weight:700;line-height:1}
 .indic.ok{background:rgba(111,191,122,.12)} .indic.warn{background:rgba(240,181,74,.12)} .indic.bad{background:rgba(239,106,98,.12)}
@@ -105,7 +129,7 @@ nav.giu a.on{background:var(--acc);color:var(--acc-txt)}
 .bott{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--acc);border-radius:8px;color:var(--acc);text-decoration:none;font-size:.88rem;font-weight:600}
 .bott.pri{background:var(--acc);color:var(--acc-txt)}
 .opzg{margin-top:12px;border:1px solid var(--linea);border-radius:10px;background:var(--bg)}
-.opzr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 12px;border-top:1px solid var(--linea)}
+.opzr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;padding:9px 12px;border-top:1px solid var(--linea)}
 .opzr:first-child{border-top:0} .opzr.tocca{cursor:pointer}
 .opzr b{display:block;font-weight:500;font-size:.92rem} .opzr small{display:block;color:var(--tenue);font-size:.78rem}
 .seg2{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;min-height:0;border-radius:99px;background:var(--sup2);border:1px solid var(--linea);flex:none}
@@ -121,18 +145,19 @@ nav.giu a.on{background:var(--acc);color:var(--acc-txt)}
 .sw[aria-checked="true"]{background:var(--acc);border-color:var(--acc)}
 .sw[aria-checked="true"] i{transform:translateX(20px);background:var(--acc-txt)}
 .sw.due{background:var(--acc);border-color:var(--acc)} .sw.due i{background:var(--acc-txt)}
-.leg{display:flex;gap:18px;justify-content:center;font-size:.82rem;color:var(--tenue)}
-.leg span{display:inline-flex;align-items:center;gap:7px}
-.lq{width:14px;height:10px;border-radius:2px;background:linear-gradient(90deg,#ea8fb4,#e08a32)}
-.lt{width:20px;height:0;border-top:2px dashed #fff}
-.lc{width:20px;height:0;border-top:3px dotted #7fd4ff}
-.leg{flex-wrap:wrap;gap:6px 18px}
+.leg{display:flex;border:1px solid var(--linea);border-radius:12px;overflow:hidden;background:var(--bg)}
+.lgb{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 10px;min-height:46px;border:0;border-left:1px solid var(--bg);border-radius:0;background:var(--acc);color:var(--acc-txt);font-weight:700;font-size:.9rem;transition:background .15s,color .15s}
+.lgb:first-child{border-left:0}
+.lgb svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lgb .eoff{display:none}
+.lgb[aria-pressed="false"]{background:var(--sup2);color:#7d7a74;font-weight:500}
+.lgb[aria-pressed="false"] .eon{display:none} .lgb[aria-pressed="false"] .eoff{display:block}
 details.piega{margin-top:12px;border-top:1px solid var(--linea)}
-details.piega summary{cursor:pointer;padding:12px 0 4px;font-weight:600;display:flex;gap:8px;align-items:center;justify-content:space-between;list-style:none}
+details.piega summary{cursor:pointer;padding:12px 0 4px;font-weight:600;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between;list-style:none}
 details.piega summary::-webkit-details-marker{display:none}
 details.piega summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--tenue);border-bottom:2px solid var(--tenue);transform:rotate(-45deg);flex:none;transition:transform .15s}
 details.piega[open] summary::before{transform:rotate(45deg)}
-details.piega summary span.t{flex:1}
+details.piega summary span.t{flex:1 1 auto}
 .barre{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding-top:8px}
 .barre button{all:unset;cursor:pointer;font-size:.88rem;display:flex;align-items:center;gap:6px}
 .barre button:focus-visible{outline:2px solid var(--acc)}
@@ -176,20 +201,34 @@ details.piega summary span.t{flex:1}
   <div class="banco">
     <!-- ======== SI LEGGE ======== -->
     <div class="leggi">
-      <div class="card">
+      <!-- A: quello che resta sempre visibile (su telefono resta fisso in alto mentre scorri i comandi) -->
+      <div class="card fisso" id="fisso">
         <div class="occh">Target</div>
         <div class="hero">
           <div class="tnome" id="targetNome">Nessun target</div>
           <div class="indic st" id="fedBox" title="Fedeltà al target"><span class="num" id="fed">–</span><span id="fedLab">fedeltà</span></div>
+          <button type="button" class="ico" id="ripiega" aria-label="Riduci il grafico" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
         </div>
         <div class="tenue pic" id="targetDesc"></div>
+        <div id="grafBlocco">
         <div class="graf" id="graf">
           <button type="button" class="ico" id="zChiudi" aria-label="Chiudi il tutto schermo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-          <svg id="cristallo" viewBox="-148 -96 296 204" role="img" aria-label="Profilo di gusto sui nove assi. Tocca un asse per vedere chi lo porta."></svg>
+          <svg id="cristallo" viewBox="-148 -96 296 210" role="img" aria-label="Profilo di gusto sui nove assi. Tocca un asse per vedere chi lo porta."></svg>
         </div>
-        <div class="tenue pic" id="zoomSug" style="text-align:center;margin-bottom:6px"></div>
-        <div class="leg"><span><i class="lq"></i>Il tuo rub</span><span id="legT"><i class="lt"></i>Target</span><span id="legC" hidden><i class="lc"></i><span id="legCt">Carne</span></span></div>
-        <div class="opzg" role="group" aria-label="Cosa mostra il grafico">
+        <div class="etich mostraLab" style="text-align:center;margin-bottom:6px">Mostra sul grafico</div>
+        <div class="leg" id="leg" role="group" aria-label="Mostra sul grafico">
+          <button type="button" class="lgb" data-liv="rub" style="--c:#f2a93b"><svg class="eon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eoff" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M9.900 5.800A9 9 0 0 1 12 5.500c6 0 9.500 6.500 9.500 6.500a15 15 0 0 1-2.800 3.600M6.200 7.700A15 15 0 0 0 2.500 12S6 18.500 12 18.500a9 9 0 0 0 3.700-.800M10 10a3 3 0 0 0 4 4"/></svg><span>Rub</span></button>
+          <button type="button" class="lgb" data-liv="tgt" id="legT" style="--c:#ffffff"><svg class="eon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eoff" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M9.900 5.800A9 9 0 0 1 12 5.500c6 0 9.500 6.500 9.500 6.500a15 15 0 0 1-2.800 3.600M6.200 7.700A15 15 0 0 0 2.500 12S6 18.500 12 18.500a9 9 0 0 0 3.700-.800M10 10a3 3 0 0 0 4 4"/></svg><span>Target</span></button>
+          <button type="button" class="lgb" data-liv="carne" id="legC" style="--c:#7fd4ff"><svg class="eon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eoff" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M9.900 5.800A9 9 0 0 1 12 5.500c6 0 9.500 6.500 9.500 6.500a15 15 0 0 1-2.800 3.600M6.200 7.700A15 15 0 0 0 2.500 12S6 18.500 12 18.500a9 9 0 0 0 3.700-.800M10 10a3 3 0 0 0 4 4"/></svg><span>Carne</span></button>
+        </div>
+        <div id="asseDett" class="pic" style="margin-top:8px"></div>
+        </div>
+      </div>
+      <!-- B: opzioni e dettagli -->
+      <div class="card">
+        <details class="piega primo" id="opzGraf" open>
+          <summary><span class="t">Opzioni del grafico</span></summary>
+        <div class="opzg" style="margin-top:6px" role="group" aria-label="Cosa mostra il grafico">
           <div class="opzr"><div><b>Zoom</b><small class="num" id="zoomLab" style="cursor:pointer"></small></div>
             <div class="zoom" role="group" aria-label="Zoom del grafico">
               <button type="button" class="ico" id="zMeno" aria-label="Riduci lo zoom" title="Riduci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
@@ -198,14 +237,12 @@ details.piega summary span.t{flex:1}
             </div></div>
           <div class="opzr"><div><b>Vista</b><small id="lCotto"></small></div>
             <button type="button" class="seg2" id="vistaSw" role="switch" aria-checked="false" aria-label="Mostra il profilo dopo la cottura"><i></i><span>Crudo</span><span>Cotto</span></button></div>
-          <div class="opzr tocca" id="carneInt"><div><b id="lCarne">Profilo della carne</b><small id="lCarneSub"></small></div>
-            <button type="button" class="sw" id="carneSw" role="switch" aria-checked="false" aria-labelledby="lCarne"><i></i></button></div>
           <div class="opzr tocca" id="interInt"><div><b id="lInter">Interazioni tra sapori</b><small>Dolce e sale smorzano amaro e piccante</small></div>
             <button type="button" class="sw" id="inter" role="switch" aria-checked="false" aria-labelledby="lInter"><i></i></button></div>
         </div>
-        <div class="pic" id="carneNota" style="margin-top:8px" hidden></div>
-        <div class="tenue pic" id="vistaNota" style="margin-top:8px"></div>
-        <div id="asseDett" class="pic" style="margin-top:8px"></div>
+          <div class="tenue pic" id="vistaNota" style="margin-top:8px"></div>
+        </details>
+        <div class="pic" id="carneNota" style="margin-top:12px" hidden></div>
         <details class="piega" id="dett">
           <summary><span class="t">Dettaglio dei nove assi</span></summary>
           <div class="barre" id="barre"></div>
@@ -218,16 +255,10 @@ details.piega summary span.t{flex:1}
       </div>
     </div>
 
-    <!-- barra che resta in alto su telefono mentre modifichi -->
-    <button type="button" id="mini" aria-label="Torna al grafico">
-      <span class="mn" id="miniNome"></span><span id="miniP"></span><span class="mf num" id="miniFed"></span>
-    </button>
-
     <!-- ======== SI AGISCE ======== -->
     <div class="agisci">
       <div class="card sez">
         <div class="riga" style="justify-content:space-between"><h2>Ricetta</h2><div class="num tenue" id="totale"></div></div>
-        <p class="aiuto">Sono le dosi del profilo colorato sul grafico: cambia i grammi e il grafico si aggiorna subito.</p>
         <div id="modBanner" hidden><span class="pic" id="modTxt"></span><span class="riga" style="gap:6px;flex-wrap:nowrap"><button class="pri mini" id="modSalva" type="button">Salva nello stile</button><button class="mini" id="modEsci" type="button">Esci</button></span></div>
         <label class="etich" for="cerca">Aggiungi ingrediente</label>
         <input id="cerca" type="search" placeholder="Cerca per nome o categoria" style="width:100%" autocomplete="off">
@@ -265,8 +296,7 @@ details.piega summary span.t{flex:1}
       </div>
 
       <div class="card sez">
-        <h2>Dosaggio sulla carne</h2>
-        <p class="aiuto">Quanto rub serve per la carne che hai.</p>
+        <h2 style="margin-bottom:10px">Dosaggio sulla carne</h2>
         <label class="etich" for="taglio">Taglio</label>
         <select id="taglio" style="width:100%"></select>
         <div class="dos" style="margin-top:12px">
@@ -286,8 +316,7 @@ details.piega summary span.t{flex:1}
         <button id="scalaCarne" type="button" style="width:100%">Porta la ricetta a questa quantità</button>
       </div>
       <div class="card sez" id="zonaElim" hidden style="border-color:#6b3532">
-        <h2 style="font-size:1rem">Elimina dal ricettario</h2>
-        <p class="aiuto">Toglie <b id="elimNome"></b> dal ricettario. Ti verrà chiesta conferma.</p>
+        <h2 style="font-size:1rem;margin-bottom:10px">Elimina dal ricettario</h2>
         <button type="button" class="perico cb" id="elimApri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>Elimina questo rub</button>
       </div>
       <p class="pic tenue" style="margin:0 4px">Tutti i numeri sono stime: vedi <a href="#limiti">limiti e prove da fare</a>.</p>
@@ -385,7 +414,7 @@ button.perico{border-color:var(--bad);color:var(--bad);background:none}
 </section>
 
 <section class="vista" id="v-dati">
-  <div class="riga" style="margin-bottom:10px;justify-content:space-between"><h2>Ingredienti</h2><span class="pill num" id="dConta" style="font-size:.9rem;font-weight:600"></span></div>
+  <div class="riga" style="margin-bottom:10px;justify-content:space-between"><h2>Speziale</h2><span class="pill num" id="dConta" style="font-size:.9rem;font-weight:600"></span></div>
   <div class="riga">
     <input id="dCerca" type="search" placeholder="Cerca" aria-label="Cerca ingrediente nel database" style="flex:1 1 160px">
     <button class="mini pri" id="dNuovo" type="button" style="display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg>Nuovo ingrediente</button>
@@ -430,7 +459,8 @@ button.perico{border-color:var(--bad);color:var(--bad);background:none}
   <h3>Limiti di carne e dosaggio</h3>
   <ul>
     <li><b>I profili ideali dei tagli sono convenzioni</b> di tradizione barbecue tradotte in numeri da me. Sono opinioni, non fatti.</li>
-    <li><b>Il "profilo della carne" sul grafico non è il sapore della carne</b>: è il profilo che quel taglio chiede a un rub. Parte dall'animale e si corregge con grassezza e intensità del taglio: più grasso regge più piccante e più acidità, più delicato vuole tutto più basso. In vista "Cotto" subisce la stessa trasformazione del rub.</li>
+    <li><b>Il "profilo della carne" è il carattere proprio della carne</b>, descritto con sette voci: untuosità, dolcezza, umami, ferroso, selvatico, collagene, tenerezza. I valori li ho stimati io partendo dall'animale e correggendo con grassezza, intensità e collagene del taglio: non tengono conto di razza, frollatura, alimentazione o del singolo pezzo. Sul grafico del rub la carne compare solo dove ha davvero qualcosa, cioè dolcezza e umami.</li>
+    <li><b>L'intesa e i consigli nascono da regole di cucina</b> applicate a quel carattere: il grasso chiede piccante o acidità, il ferroso chiede pepe, il selvatico chiede erbe o agrumi, una carne delicata non regge un rub forte. Sono regole di tradizione, non misure.</li>
     <li><b>La dose parte dal sale</b>: 7-11 g di sale per kg secondo il taglio. È una regola pratica di gusto, non una norma di sicurezza alimentare, e non considera osso, scarto, salamoie o iniezioni.</li>
     <li><b>La soglia degli zuccheri in hot &amp; fast (12%)</b> è una regola empirica. Dipende da temperatura reale, distanza dalla brace e tempo.</li>
     <li><b>Gli allergeni sono indicativi.</b> Vale sempre l'etichetta del prodotto che compri.</li>
@@ -445,7 +475,7 @@ button.perico{border-color:var(--bad);color:var(--bad);background:none}
 
   <h3>Prove da fare, in ordine</h3>
   <ol>
-    <li><b>Taratura dei 20 ingredienti che usi di più.</b> Base neutra: petto di pollo a cubetti cotto in padella senza nulla, oppure riso in bianco. Un ingrediente alla volta, 2 g su 100 g di base. Dai un voto da 0 a 10 su ciascuno dei nove assi e confrontalo con il valore in "Dati". Correggi dove la differenza supera 2 punti.</li>
+    <li><b>Taratura dei 20 ingredienti che usi di più.</b> Base neutra: petto di pollo a cubetti cotto in padella senza nulla, oppure riso in bianco. Un ingrediente alla volta, 2 g su 100 g di base. Dai un voto da 0 a 10 su ciascuno dei nove assi e confrontalo con il valore in "Speziale". Correggi dove la differenza supera 2 punti.</li>
     <li><b>Potenza, a coppie.</b> Stessa base. Trova quanti grammi di B servono per pareggiare 1 g di A sullo stesso asse: cayenna contro paprika piccante, paprika affumicata contro chipotle, origano contro rosmarino, cumino contro coriandolo. Il rapporto tra le dosi deve essere l'inverso del rapporto tra le potenze.</li>
     <li><b>Saturazione.</b> Un ingrediente, quattro dosi: 1, 2, 4 e 8 g su 100 g di base. Se tra 4 e 8 senti ancora raddoppiare, la curva satura troppo presto; se già tra 2 e 4 non cambia, troppo tardi. Fallo almeno per sale, zucchero, cayenna e cumino.</li>
     <li><b>Crudo contro cotto.</b> Stesso rub su due pezzi dello stesso taglio: uno low &amp; slow, uno hot &amp; fast. Dai un voto ai nove assi e confrontalo con la vista "Cotto" per quella cottura. Mi servono soprattutto tre numeri: quanto resta di erbaceo e agrumato, e quanto affumicato arriva dal fuoco.</li>
@@ -458,7 +488,7 @@ button.perico{border-color:var(--bad);color:var(--bad);background:none}
   </ol>
 
   <h3>Come riportare i risultati</h3>
-  <p>Per ogni prova bastano: ingrediente o rub, cosa ti aspettavi dai numeri, cosa hai sentito, e di quanto correggeresti. Le correzioni ai punteggi le fai tu da "Dati"; quelle a curva di saturazione, profili dei tagli e soglie le cambio io nel motore.</p>
+  <p>Per ogni prova bastano: ingrediente o rub, cosa ti aspettavi dai numeri, cosa hai sentito, e di quanto correggeresti. Le correzioni ai punteggi le fai tu da "Speziale"; quelle a curva di saturazione, profili dei tagli e soglie le cambio io nel motore.</p>
 </section>
 </main>
 
@@ -495,7 +525,7 @@ button.perico{border-color:var(--bad);color:var(--bad);background:none}
   <a href="#target" data-v="target"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Target</a>
   <a href="#carni" data-v="carni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13c0-5 5-8 10-8 4 0 6 2 6 5 0 5-6 9-11 9-3 0-5-2-5-6z"/><circle cx="14" cy="10" r="1.6"/></svg>Carni</a>
   <a href="#ricettario" data-v="ricettario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h11M10 8h5M10 11h5"/></svg>Ricettario</a>
-  <a href="#dati" data-v="dati"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.700 3.100 3 7 3s7-1.300 7-3V6M5 12v6c0 1.700 3.100 3 7 3s7-1.300 7-3v-6"/></svg>Dati</a>
+  <a href="#dati" data-v="dati"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14a7 7 0 0 1-14 0z"/><path d="M4 11h16M9 21h6M14.500 10l4-6.500"/></svg>Speziale</a>
 </nav>
 
 <script src="data.js"></script>

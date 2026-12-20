@@ -83,6 +83,49 @@
     });
     return b;
   };
+  // ---- carattere proprio della carne (non quello che chiede al rub)
+  E.CARNE_ASSI = [['gra', 'Untuosità'], ['dol', 'Dolcezza'], ['uma', 'Umami'], ['fer', 'Ferroso'], ['sel', 'Selvatico'], ['col', 'Collagene'], ['ten', 'Tenerezza']];
+  E.carne = function (t) {
+    const b = D.CARNE_BASE[t.animale], col = D.COLLAGENE[t.id] != null ? D.COLLAGENE[t.id] : 4, rosso = t.animale === 'manzo' || t.animale === 'agnello';
+    return {
+      gra: lim(t.grasso * 2), dol: lim(b.dol + (t.grasso - 3) * 0.8), uma: lim(b.uma + (t.intens - 3) * 0.8),
+      fer: lim(b.fer + (t.intens - 3) * (rosso ? 0.8 : 0.3)), sel: lim(b.sel + (t.intens - 3) * (t.animale === 'agnello' ? 0.6 : 0.1)),
+      col: lim(col), ten: lim(10 - col * 0.7 - (t.intens - 3) * 0.4)
+    };
+  };
+  // la stessa carne sui nove assi del rub: di suo porta solo dolce, umami e poco altro. Niente piccante, niente agrumi.
+  E.carneAssi = function (t) {
+    const m = E.carne(t), p = new Array(NA).fill(0);
+    p[IX.sal] = 0.5; p[IX.dol] = m.dol * 0.6; p[IX.uma] = m.uma; p[IX.ter] = m.fer * 0.25 + m.sel * 0.2; p[IX.erb] = m.sel * 0.12; p[IX.ama] = m.fer * 0.08;
+    return p.map(lim);
+  };
+  E.aggettivi = function (t) {
+    const m = E.carne(t), o = [];
+    if (m.gra >= 8) o.push('molto grassa'); else if (m.gra >= 6) o.push('marezzata'); else if (m.gra <= 3) o.push('magra');
+    if (m.dol >= 5.5) o.push('dolce');
+    if (m.uma >= 7.5) o.push('sapore intenso'); else if (m.uma <= 4.5) o.push('delicata');
+    if (m.fer >= 6) o.push('ferrosa');
+    if (m.sel >= 5) o.push('selvatica');
+    if (m.col >= 7) o.push('ricca di collagene');
+    if (m.ten >= 8) o.push('tenerissima'); else if (m.ten <= 4) o.push('tenace');
+    return o;
+  };
+  // perché un rub va o non va su una carne: regole lette dal carattere della carne
+  E.consigli = function (ric, t, cott) {
+    const m = E.carne(t), p = E.profilo(ric), o = [], g = k => p[IX[k]], add = (l, s) => o.push({ l, s });
+    const forza = Math.max(g('pic'), g('aff'), g('ter'), g('erb'));
+    if (m.gra >= 7) { if (g('pic') >= 4 || g('agr') >= 3) add('ok', 'Carne grassa: il piccante o l\'acidità del rub la alleggeriscono.'); else add('warn', 'Carne grassa: serve un po\' di piccante o di acidità per alleggerirla, il rub ne ha poca.'); }
+    if (m.gra <= 3 && g('sal') >= 7) add('warn', 'Carne magra: con tanto sale si asciuga in fretta, tieni la dose bassa.');
+    if (m.dol >= 5.5 && g('dol') >= 7) add('warn', 'Carne già dolce di suo: con tanto zucchero rischia di stuccare.');
+    if (m.uma >= 7.5) { if (forza < 3) add('warn', 'Sapore intenso: regge un rub più deciso di questo.'); else add('ok', 'Sapore intenso: regge bene un rub deciso.'); }
+    if (m.uma <= 4.5 && m.gra <= 5 && (forza > 7 || g('pic') > 6)) add('warn', 'Carne delicata: questo rub la copre.');
+    if (m.fer >= 6) { if (g('pic') >= 3.5) add('ok', 'Nota ferrosa: il pepe la bilancia.'); else add('warn', 'Nota ferrosa: un po\' di pepe la bilancerebbe.'); }
+    if (m.sel >= 5) { if (g('erb') >= 4 || g('agr') >= 3) add('ok', 'Carne selvatica: erbe o agrumi la puliscono.'); else add('warn', 'Carne selvatica: mancano erbe o agrumi per pulirla.'); }
+    if (m.col >= 7 && cott === 'hf') add('warn', 'Ricca di collagene: in hot & fast resta tenace, è un taglio da low & slow.');
+    if (m.col >= 7 && cott === 'ls' && g('dol') < 2.5) add('info', 'Cottura lunga: un po\' di zucchero aiuterebbe la crosta.');
+    if (E.penaZucchero(ric, cott)) add('bad', 'Zuccheri al ' + Math.round(E.quotaZucchero(ric) * 100) + '%: in hot & fast bruciano.');
+    return o;
+  };
   E.penaZucchero = function (ric, cott) {
     const z = E.quotaZucchero(ric);
     if (cott === 'hf' && z > 0.12) return Math.min(30, (z - 0.12) * 150);

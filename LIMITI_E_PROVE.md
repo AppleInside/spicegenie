@@ -32,7 +32,8 @@ Lo stesso testo è nella sezione "Limiti e prove" dell'app.
 ## Limiti di carne e dosaggio
 
 - **I profili ideali dei tagli sono convenzioni** di tradizione barbecue tradotte in numeri.
-- **Il "profilo della carne" sul grafico non è il sapore della carne**: è il profilo che quel taglio chiede a un rub. Parte dall'animale e si corregge con grassezza e intensità: più grasso regge più piccante e acidità, più delicato vuole tutto più basso. In vista "Cotto" subisce la stessa trasformazione del rub.
+- **Il "profilo della carne" è il carattere proprio della carne**, su sette voci: untuosità, dolcezza, umami, ferroso, selvatico, collagene, tenerezza. Valori stimati partendo dall'animale e corretti con grassezza, intensità e collagene del taglio; non considerano razza, frollatura, alimentazione o il singolo pezzo. Sul grafico del rub la carne compare solo dove ha davvero qualcosa: dolcezza e umami.
+- **Intesa e consigli nascono da regole di cucina** applicate a quel carattere (il grasso chiede piccante o acidità, il ferroso chiede pepe, il selvatico chiede erbe o agrumi, una carne delicata non regge un rub forte). Sono regole di tradizione, non misure.
 - **La dose parte dal sale**: 7-11 g di sale per kg secondo il taglio, con dose di rub tra 12 e 60 g per kg. È una regola di gusto, non una norma di sicurezza alimentare, e non considera osso, scarto, salamoie o iniezioni.
 - **La soglia degli zuccheri in hot & fast (12%)** è empirica.
 - **Gli allergeni sono indicativi**: vale l'etichetta del prodotto che compri.
@@ -45,7 +46,7 @@ Lo stesso testo è nella sezione "Limiti e prove" dell'app.
 
 ## Prove da fare, in ordine
 
-1. **Taratura dei 20 ingredienti che usi di più.** Base neutra: petto di pollo a cubetti cotto senza nulla, oppure riso in bianco. Un ingrediente alla volta, 2 g su 100 g di base. Voto da 0 a 10 su ciascuno dei nove assi, confronto con "Dati". Correggi dove la differenza supera 2 punti.
+1. **Taratura dei 20 ingredienti che usi di più.** Base neutra: petto di pollo a cubetti cotto senza nulla, oppure riso in bianco. Un ingrediente alla volta, 2 g su 100 g di base. Voto da 0 a 10 su ciascuno dei nove assi, confronto con "Speziale". Correggi dove la differenza supera 2 punti.
 2. **Potenza, a coppie.** Quanti grammi di B pareggiano 1 g di A sullo stesso asse: cayenna/paprika piccante, paprika affumicata/chipotle, origano/rosmarino, cumino/coriandolo. Il rapporto tra le dosi deve essere l'inverso del rapporto tra le potenze.
 3. **Saturazione.** Un ingrediente a 1, 2, 4 e 8 g su 100 g di base. Se tra 4 e 8 senti ancora raddoppiare, la curva satura troppo presto; se tra 2 e 4 non cambia, troppo tardi. Almeno per sale, zucchero, cayenna e cumino.
 4. **Crudo contro cotto.** Stesso rub su due pezzi dello stesso taglio: low & slow e hot & fast. Voto ai nove assi e confronto con la vista "Cotto". Servono soprattutto: quanto resta di erbaceo e agrumato, quanto affumicato arriva dal fuoco.
@@ -59,7 +60,7 @@ Lo stesso testo è nella sezione "Limiti e prove" dell'app.
 ## Come riportare i risultati
 
 Per ogni prova: ingrediente o rub, cosa ti aspettavi dai numeri, cosa hai sentito, di quanto correggeresti.
-Le correzioni ai punteggi si fanno dall'app in "Dati"; curva di saturazione, profili dei tagli e soglie stanno in `engine.js` e `data.js`.
+Le correzioni ai punteggi si fanno dall'app in "Speziale"; curva di saturazione, profili dei tagli e soglie stanno in `engine.js` e `data.js`.
 
 ## Coefficienti della simulazione del cotto
 
