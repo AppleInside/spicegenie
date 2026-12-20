@@ -59,7 +59,7 @@
     const M = scala();
     $('zoomLab').textContent = 'Scala 0–' + f1(M) + (S.zoom === 'auto' ? ' · automatica' : ' · tocca per automatica');
     $('zPiu').disabled = M <= 2.5; $('zMeno').disabled = M >= 10;
-    const zm = M < 9.99; $('cristallo').style.touchAction = zm ? 'none' : 'pan-y'; $('cristallo').style.cursor = zm ? 'grab' : 'zoom-in';
+    const zm = M < 9.99; $('cristallo').style.touchAction = zm || $('grafBlocco').classList.contains('pieno') ? 'none' : 'pan-y'; $('cristallo').style.cursor = zm ? 'grab' : 'zoom-in';
   }
   // ruota 2D: vista dall'alto, ferma, la più leggibile
   // prova: con acceso solo "Carne" la ruota cambia assi e mostra il carattere proprio del taglio (sette voci, scala fissa 0-10)
@@ -251,7 +251,7 @@
   const segnaPulito = () => { S.base = firma(); S.baseNome = S.nome || ''; ls.set('sg_stato', S); rSalva(); };
   // Salva si accende solo se c'è qualcosa di nuovo da salvare: dosi, ingredienti o nome cambiati
   // grafico a tutto schermo: restano il nome del target, la fedeltà, gli interruttori e il pulsante per chiudere
-  function pieno(v) { $('grafBlocco').classList.toggle('pieno', v); document.body.classList.toggle('gpieno', v); if (v) { rPieno(); $('zChiudi').focus(); } }
+  function pieno(v) { $('grafBlocco').classList.toggle('pieno', v); document.body.classList.toggle('gpieno', v); rZoom(); if (v) { rPieno(); $('zChiudi').focus(); } }
   function rPieno() { if (!$('grafBlocco').classList.contains('pieno')) return; $('pienoNome').textContent = $('targetNome').textContent; const f = $('pienoFed'), o = $('fedBox'); f.className = o.className; f.innerHTML = o.innerHTML.replace(/ id="[^"]*"/g, ''); f.hidden = o.hidden; }
   let barNo = false, barForza = false;
   function rSalva() {
@@ -553,14 +553,28 @@
     addEventListener('keydown', e => { if (e.key === 'Escape') { pieno(false); if (dAperto) { dAperto = null; rDati(); } } });
     addEventListener('hashchange', () => pieno(false));
     // ruota: trascinamento per spostarsi quando è ingrandita, tocco su un'etichetta per scegliere un asse
-    const sv = $('cristallo'); let tr = null, mosso = false;
+    const sv = $('cristallo'); let tr = null, mosso = false, pz = null;
     sv.addEventListener('pointerdown', e => { if (scala() >= 9.99) return; tr = { x: e.clientX, y: e.clientY }; mosso = false; try { sv.setPointerCapture(e.pointerId); } catch (x) { } });
     sv.addEventListener('pointermove', e => {
-      if (!tr) return; const dx = e.clientX - tr.x, dy = e.clientY - tr.y; if (!mosso && Math.hypot(dx, dy) < 4) return;
+      if (!tr || pz) return; const dx = e.clientX - tr.x, dy = e.clientY - tr.y; if (!mosso && Math.hypot(dx, dy) < 4) return;
       mosso = true; const bb = sv.getBoundingClientRect(), k = Math.max(296 / bb.width, 210 / bb.height); pan.x += dx * k; pan.y += dy * k; tr = { x: e.clientX, y: e.clientY }; sv.style.cursor = 'grabbing'; disegna();
     });
     const fineTr = () => { if (tr) { tr = null; rZoom(); } };
     sv.addEventListener('pointerup', fineTr); sv.addEventListener('pointercancel', fineTr);
+    // pizzico a due dita: zoom continuo attorno al punto tra le dita; muovendo le due dita insieme il grafico si sposta
+    const vb = (cx, cy) => { const bb = sv.getBoundingClientRect(), k = Math.max(296 / bb.width, 210 / bb.height); return [(cx - bb.left - bb.width / 2) * k, (cy - bb.top - bb.height / 2) * k + 3]; };
+    const due = e => { const a = e.touches[0], b = e.touches[1]; return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, m: vb((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2) }; };
+    sv.addEventListener('touchstart', e => { if (e.touches.length !== 2 || soloCarne()) return; e.preventDefault(); const q = due(e); pz = { d: q.d, m: q.m, M: scala() }; tr = null; mosso = true; }, { passive: false });
+    sv.addEventListener('touchmove', e => {
+      if (!pz) return; e.preventDefault(); if (e.touches.length < 2) return;
+      const q = due(e), M0 = scala(), M = Math.max(2, Math.min(10, pz.M * pz.d / q.d)), r = M0 / M;
+      pan.x = q.m[0] - (pz.m[0] - pan.x) * r; pan.y = q.m[1] - (pz.m[1] - pan.y) * r; pz.m = q.m;
+      S.zoom = M; disegna(); rZoom();
+    }, { passive: false });
+    const finePz = e => { if (!pz || e.touches.length) return; pz = null; S.zoom = Math.round(scala() * 20) / 20; disegna(); rZoom(); ls.set('sg_stato', S); };
+    sv.addEventListener('touchend', finePz); sv.addEventListener('touchcancel', finePz);
+    // Safari su iPhone: evita che il pizzico ingrandisca tutta la pagina
+    sv.addEventListener('gesturestart', e => e.preventDefault());
     sv.addEventListener('click', e => { if (mosso) { mosso = false; return; } const t = document.elementFromPoint(e.clientX, e.clientY) || e.target; if (t && t.dataset && t.dataset.a != null) { S.asse = S.asse === +t.dataset.a ? null : +t.dataset.a; rBarre(); disegna(); } });
     // target
     $('tSeg').addEventListener('click', e => { const b = e.target.closest('[data-seg]'); if (!b) return; tSeg = b.dataset.seg; tFiltro = 'tutti'; rTarget(); });
