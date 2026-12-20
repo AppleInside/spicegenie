@@ -136,7 +136,7 @@ nav.giu a.on{background:var(--acc);color:var(--acc-txt)}
   .leggi{position:sticky;top:12px;max-height:calc(100vh - 110px);overflow:auto;border-radius:12px;scrollbar-width:none}
   .leggi::-webkit-scrollbar{display:none}
 }
-#ripiega{display:none;width:36px;min-height:36px;flex:none}
+#zPieno{width:36px;min-height:36px;flex:none}
 details.piega.primo{margin-top:0;border-top:0} details.piega.primo summary{padding-top:0}
 @media (max-width:899px){
   /* telefono: il grafico resta fisso in alto, i comandi scorrono sotto */
@@ -150,18 +150,12 @@ details.piega.primo{margin-top:0;border-top:0} details.piega.primo summary{paddi
   .fisso .graf{margin-top:2px}
   .fisso .lgb{min-height:36px;padding:5px 6px;font-size:.84rem} .fisso .lgb svg{width:17px;height:17px}
   .fisso #asseDett:empty{display:none} .fisso #asseDett{margin-top:6px!important;font-size:.78rem}
-  #ripiega{display:inline-flex}
-  .fisso.chiuso #grafBlocco{display:none}
-  .fisso.chiuso #ripiega svg{transform:rotate(180deg)}
 }
 #cristallo{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none;cursor:zoom-in}
 #cristallo text{font-family:var(--corpo);font-size:11px;fill:var(--txt);cursor:pointer}
 #cristallo.stretto text{font-size:8.5px}
 #cristallo text.sel{font-weight:600;fill:var(--acc)}
 .graf{position:relative;margin-top:8px}
-/* tutto schermo: pulsante nell'angolo in alto a destra del grafico */
-#zPieno{position:absolute;top:0;right:0;z-index:1;background:var(--sup2);border:1px solid var(--linea)}
-#grafBlocco.pieno #zPieno{display:none}
 .zoom{display:flex;gap:6px;align-items:center;flex:none}
 /* tutto schermo: grafico + interruttori Rub/Target/Carne, con barra di chiusura sempre in vista */
 #pienoBarra{display:none}
@@ -263,7 +257,7 @@ details.piega summary span.t{flex:1 1 auto}
         <div class="hero">
           <div class="tnome" id="targetNome">Nessun target</div>
           <div class="indic st" id="fedBox" title="Fedeltà al target"><span class="num" id="fed">–</span><span id="fedLab">fedeltà</span></div>
-          <button type="button" class="ico" id="ripiega" aria-label="Riduci il grafico" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+          <button type="button" class="ico" id="zPieno" aria-label="Grafico a tutto schermo" title="Tutto schermo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         </div>
         <div class="tenue pic" id="targetDesc"></div>
         <div id="grafBlocco">
@@ -275,7 +269,6 @@ details.piega summary span.t{flex:1 1 auto}
           <button type="button" class="ico" id="zChiudi" aria-label="Chiudi il tutto schermo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Chiudi</button>
         </div>
         <div class="graf" id="graf">
-          <button type="button" class="ico" id="zPieno" aria-label="Grafico a tutto schermo" title="Tutto schermo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
           <svg id="cristallo" viewBox="-148 -96 296 210" role="img" aria-label="Profilo di gusto sui nove assi. Tocca un asse per vedere chi lo porta."></svg>
         </div>
         <div class="etich mostraLab" style="text-align:center;margin-bottom:6px">Mostra sul grafico</div>

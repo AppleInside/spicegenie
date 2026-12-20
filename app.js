@@ -533,8 +533,6 @@
       S.nome = nome; $('nome').value = nome; const az = inAttesa;
       if (await salva()) { chiudiG(); if (az) az(); } else $('gdErr').textContent = 'Non sono riuscito a salvare. Riprova, oppure scarta le modifiche.';
     });
-    const ripiega = v => { S.grafChiuso = v; $('fisso').classList.toggle('chiuso', v); $('ripiega').setAttribute('aria-expanded', !v); $('ripiega').setAttribute('aria-label', v ? 'Mostra il grafico' : 'Riduci il grafico'); ls.set('sg_stato', S); };
-    $('ripiega').addEventListener('click', () => ripiega(!S.grafChiuso)); ripiega(!!S.grafChiuso);
     if (matchMedia('(max-width:899px)').matches) $('opzGraf').open = false;
     $('salva').addEventListener('click', () => { if (salva() !== false) { barForza = false; rSalva(); } });
     $('salvaChiudi').addEventListener('click', () => { barNo = true; barForza = false; $('nome').blur(); rSalva(); });
